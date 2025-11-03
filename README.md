@@ -24,5 +24,29 @@ puede ser alimentado mediante baterías externas.
 
 ## Requisitos del proyecto:
 
+- Hacer interfaz gráfica (API) del mostrador para situar cada microbit en cada mesa -> Python.
+Interconectar API del mostrador con la red mesh de los microbits de manera consistente con una base de datos,
+donde se registre todo lo que se hace.
+
+- Cuando un cliente realiza un pedido en el mostrador, se le asigna un microbit. Después el cliente se sentará en una mesa fija
+y en ese momento, el microbit se conectará a la red mesh y en el mostrador se sabrá en que mesa/localización está.
+Todo esto guardao en una base de datos, una vez se asigne un microbit, y después dicho microbit a que mesa está asociado
+y que se refleje en la API del mostrador.
+
+- Se localiza el microbit una vez este en una mesa/estación fija, interconectada con el resto de mesas 
+hasta el mostrador (están conectdas a un microbit cada una para estar conectadas entre sí => red mesh).
+Mostrador conectado a un microbit que recibe las señales de localización de sensores en mesa.
+
+- Cuando este el pedido hecho, mandar ping a microbit específico del pedido para que vibre y avise al cliente de la mesa
+de que está de camino el pedido. Una vez que llega el pedido, el camarero se lo lleva al mostrador.
+
+- Una vez el pedido ya está en la mesa correspondiente, el camarero puede desasociar el microbit a ese pedido en el mostrador de vuelta,
+(o con un botón de reseteo).
+
+- Programación del microbit en microPython -> toda la funcionalidad de cada dispositivo.
+
+## Presupuesto del proyecto:
+
+
 
 
