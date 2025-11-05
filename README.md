@@ -43,6 +43,11 @@ de que está de camino el pedido. Una vez que llega el pedido, el camarero se lo
 - Una vez el pedido ya está en la mesa correspondiente, el camarero puede desasociar el microbit a ese pedido en el mostrador de vuelta,
 (o con un botón de reseteo).
 
+- Un cliente puede ponerse de primeras en una mesa en la que se asocia el micro:bit, pero después se puede cambiar a otra y asociarse a esa.
+Por lo que se tendría que desasociar de la anterior.
+
+- DTW: Dynamic Time Warping para ver en que mesa (que tiene otro micro:bit) esta el micro:bit que lleva el cliente => con vibraciones.
+
 - Programación del microbit en microPython -> toda la funcionalidad de cada dispositivo.
 
 ## Presupuesto del proyecto:
