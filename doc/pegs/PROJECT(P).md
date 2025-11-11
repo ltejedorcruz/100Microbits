@@ -1,4 +1,4 @@
-# **Project (v1.0, 11/11/2025) — Libro PEGS **
+# **Project (v1.0, 11/11/2025) — Libro PEGS**
 
 > Este documento organiza el trabajo del proyecto micro:bit para que lleguemos a demo con garantías. Está pensado para que cualquier compañero del grupo lo entienda rápido y sepa qué tocar.
 **Este libro es 1/4 de PEGS (P,E,G,S).** Ver también: 
