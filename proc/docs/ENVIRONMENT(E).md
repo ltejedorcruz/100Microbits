@@ -1,4 +1,7 @@
-# Environment Book
+# **ENVIRONMENT Book (E) - (V1.0, 11/11/2025)**
+
+**Historial**
+   - v1.0 - 11/11/2025 - Primera version de ENVIRONMENT.
 
 ## E.1 Glosario
 
