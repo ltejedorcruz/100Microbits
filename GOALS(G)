@@ -1,0 +1,75 @@
+# **Libro de Objetivos (G)**
+
+## **G.1 Contexto y Objetivo General**
+
+El proyecto tiene como objetivo mejorar la **gestión de pedidos** en restaurantes del cliente, proporcionando una solución digital que permita a los clientes realizar pedidos en el mostrador y llevarse un identificador que avisa cuando está su pedido, mientras que los empleados gestionan estos pedidos de forma eficiente.
+
+El sistema ayudará a reducir los errores en los pedidos y a agilizar la comunicación entre los clientes y el personal, mejorando la **experiencia del cliente** y optimizando el **proceso de trabajo** del restaurante.
+Debido a que el cliente ya sabe cuando va a llegar el pedido, y por parte del personal, sabe en todo momento en que mesa se encuntra el cliente de cada comanda.
+
+---
+
+## **G.2 Situación Actual**
+
+Actualmente, la cadena de restaurantes del cliente utiliza un sistema de pedidos completamente manual y de servicio a mesa, donde los clientes deben interactuar con los camareros para realizar sus pedidos, y el personal debe buscar a que mesa hay llevar cada comanda.
+
+El proceso actual carece de un sistema centralizado que permita a los empleados gestionar los pedidos de manera eficiente y la localización de cada mesa a servir. La falta de un sistema digitalizado aumenta el riesgo de errores en la toma de pedidos y entrega de los mismos, lo que afecta negativamente la satisfacción del cliente.
+
+---
+
+## **G.3 Beneficios Esperados**
+
+Los beneficios que se esperan con la implementación del sistema incluyen:
+
+- **Mejora en la eficiencia** del proceso de toma de pedidos, permitiendo a los clientes realizar pedidos de forma autónoma, sin la intervención constante de los camareros.
+- **Reducción de errores** en la toma de pedidos, ya que el sistema estará diseñado para evitar malentendidos entre clientes y empleados.
+- **Optimización del tiempo** en el proceso de pago, ya que los clientes podrán realizar pagos en línea directamente desde la aplicación.
+- **Mejora en la experiencia del cliente**, proporcionando un servicio más rápido y preciso, y reduciendo los tiempos de espera.
+- **Mejora en la productividad** de los empleados, al permitirles gestionar los pedidos de manera más eficiente, reduciendo las tareas repetitivas y el tiempo dedicado a tareas manuales.
+
+---
+
+## **G.4 Descripción General de Funcionalidades**
+
+El sistema de gestión de pedidos tendrá las siguientes funcionalidades principales:
+
+- **Pedido autónomo**: Los clientes podrán realizar pedidos desde su dispositivo móvil, seleccionando productos de un menú digital interactivo.
+- **Gestión de pedidos**: Los empleados podrán gestionar y visualizar los pedidos recibidos desde una terminal en el restaurante.
+- **Notificaciones en tiempo real**: El sistema enviará notificaciones a los empleados cuando un pedido esté listo para ser entregado, y notificará a los clientes cuando su pedido esté en camino o listo para ser servido.
+- **Pagos en línea**: Los clientes podrán realizar pagos de sus pedidos mediante métodos de pago en línea como tarjetas de crédito, PayPal o métodos de pago móviles.
+- **Interfaz de administración**: Los administradores del sistema podrán configurar menús, gestionar el inventario y consultar los informes de ventas.
+
+---
+
+## **G.5 Escenarios de Uso de Alto Nivel**
+
+- **Escenario 1**: El cliente ingresa al restaurante y utiliza su teléfono móvil para realizar un pedido a través de la aplicación del restaurante.
+- **Escenario 2**: El camarero recibe el pedido en una terminal digital y lo procesa para la cocina.
+- **Escenario 3**: El sistema informa al cliente cuando su comida está lista para ser servida.
+- **Escenario 4**: El cliente paga su cuenta mediante la aplicación móvil.
+- **Escenario 5**: El administrador del sistema actualiza el menú y consulta el informe de ventas del día.
+
+---
+
+## **G.6 Limitaciones y Exclusiones**
+
+- **Limitaciones**: El sistema no incluirá **gestión de inventarios** ni la integración con **sistemas de fidelización de clientes**. La gestión de estos aspectos se llevará a cabo a través de otros sistemas externos.
+- **Exclusiones**: El sistema no permitirá **modificar precios** de los productos ni realizar descuentos de manera automática, ya que estos aspectos se gestionarán manualmente por los administradores.
+
+---
+
+## **G.7 Partes Interesadas y Fuentes de Requisitos**
+
+- **Partes interesadas**:
+  - **Gerente del restaurante**: Responsable de la implementación y supervisión del sistema.
+  - **Camareros**: Usuarios que interactuarán con el sistema para gestionar los pedidos.
+  - **Clientes**: Usuarios finales que realizarán pedidos a través de la aplicación móvil.
+  - **Equipo de desarrollo**: Encargados de implementar el sistema y asegurarse de que cumpla con los requisitos.
+  - **Administradores**: Usuarios que gestionarán los menús, el inventario y los informes de ventas.
+  
+- **Fuentes de requisitos**:
+  - **Entrevistas con el gerente y empleados del restaurante**: Para obtener una comprensión clara de los procesos actuales y las necesidades del sistema.
+  - **Encuestas a clientes**: Para obtener información sobre sus expectativas y mejorar la experiencia del cliente.
+  - **Estudio de sistemas de gestión de pedidos existentes**: Para identificar las mejores prácticas y características necesarias.
+
+---
