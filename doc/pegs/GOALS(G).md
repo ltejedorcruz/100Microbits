@@ -1,4 +1,7 @@
-# **Libro de Objetivos (G)**
+# **GOALS book (G) - (v1.0, 11/11/2025)**
+
+**Historial**
+- v1.0 - 11/11/2025 - Primera versión de GOALS.
 
 ## **G.1 Contexto y Objetivo General**
 
