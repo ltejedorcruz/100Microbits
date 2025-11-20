@@ -3,17 +3,21 @@ EXTENDS Integers, FiniteSets, TLC
 
 (*
    MODELO DEL SERVICIO A MESA CON MARCADORES (Pagers)
-   Diccionario: mesa → marcador asignado
-
-   Estados:
-     mesas[t] = marcador asignado a mesa t
-     mesas[t] = NoMarker (mesa libre)
+   
+   Estructura de datos:
+   - Tables: Diccionario donde cada mesa tiene un CONJUNTO de marcadores (puede haber varios pedidos).
+   - Markers: Diccionario de estado (array) donde:
+       * Valor -1: Marcador libre.
+       * Valor >= 0: Marcador en uso (el valor indica el tiempo/vueltas de espera).
 
    Procesos:
-       
-     - Mostrador asigna marcador libre a mesa libre
-     - Camarero libera mesa (entrega pedido)
+   - Mostrador (Counter): Asigna marcadores libres a mesas con capacidad disponible.
+   - Camarero (Waiter): Sirve pedidos priorizando los que han esperado demasiado.
 *)
+
+(*********************************************************)
+(*                  CONSTANTES DEL MODELO                 *)
+(*********************************************************)
 
 CONSTANTS
     Markers,        \* conjunto de marcadores
@@ -181,7 +185,7 @@ Spec == /\ Init /\ [][Next]_vars
 \* END TRANSLATION 
 
 (*********************************************************)
-(*                  PROPIEDADES SAFETY                    *)
+(*                  SAFETY PROPERTIES                    *)
 (*********************************************************)
 (* TypeOK: Verifica que tables sea siempre un mapa 
    de Mesas a un Subconjunto de Marcadores.
@@ -221,7 +225,7 @@ DataConsistency ==
 
 
 (*********************************************************)
-(* PROPIEDADES LIVENESS                 *)
+(*                  LIVENESS PROPERTIES                  *)
 (*********************************************************)
 
 (* MarkerLifecycle:
@@ -239,6 +243,10 @@ MarkerLifecycle ==
 TableService ==
     \A t \in Tables, m \in Markers :
         (m \in tables[t]) ~> (m \notin tables[t])
+
+(*********************************************************)
+(*                   ACTION PROPERTIES                   *)
+(*********************************************************)
 
 (* CheckIncrementStep:
    Verificar que si un camarero no ha llevado el pedido en esta vuelta, 
@@ -267,6 +275,15 @@ CheckResetStep ==
                 LET servedMarker == chosenM'[w] IN
                 /\ markers'[servedMarker] = -1
                 /\ servedMarker \notin markers_in_use'
+    ]_vars
+
+(* CheckCreationStep:
+   Verificar que simepre que se ejecuta el proceso Counter (se hace un pedido),
+   se añade el marcador elegido a los marcadores en uso.
+*)
+CheckCreationStep ==
+    [][
+        Counter => (chosenM_' \in markers_in_use')
     ]_vars
 
 ==== 
