@@ -20,7 +20,7 @@
 **Criterios de aceptación:**
 
 1. **Dado** un micro:bit nuevo o reseteado, **cuando** el técnico pulsa una combinación definida (por ejemplo botón A+B durante 3 segundos), **entonces** el micro:bit entra en modo “asociación” y muestra un icono específico en el display (por ejemplo una llave).
-2. **Dado** que el micro:bit está en modo “asociación”, **cuando** el técnico introduce el número de mesa en la aplicación de mostrador y confirma, **entonces** el servidor guarda el vínculo “ID micro:bit ↔ número de mesa” y lo devuelve al micro:bit (por radio o serie), que muestra el número de mesa en el display en ≤ 5 segundos.
+2. **Dado** que el micro:bit está en modo “asociación”, **cuando** el técnico introduce el número de mesa en la aplicación de mostrador y confirma, **entonces** el servidor guarda el vínculo “ID micro:bit - número de mesa” y lo devuelve al micro:bit (por radio o serie), que muestra el número de mesa en el display en ≤ 5 segundos.
 3. **Dado** que un micro:bit ya está asociado a una mesa, **cuando** se repite el proceso de asociación, **entonces** la nueva asociación sustituye a la anterior y el histórico registra el cambio (fecha/hora de reasignación).
 
 ---
