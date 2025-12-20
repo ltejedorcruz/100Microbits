@@ -182,3 +182,89 @@ true
 * `mesa_id` pertenece a la tabla `mesa`, no a `microbit`.
 * La FK en `asociacion(mesa_id)` obliga a crear primero la mesa y evita incoherencias.
 
+# Paso 3 — Pedidos + Notificaciones + Cierre
+
+## Endpoints verificados
+- POST /pedido
+- GET /pedidos
+- POST /notify
+- GET /notificaciones
+- POST /notify/<id>/ack
+- POST /pedido/<id>/delivered
+
+## Evidencia (curl + salidas reales)
+
+### 1) Crear pedido
+```bash
+curl -X POST http://127.0.0.1:5001/pedido \
+  -H 'Content-Type: application/json' \
+  -d '{"microbit_cliente_id":3,"estado":"CREADO"}'
+````
+
+Salida:
+
+```json
+true
+```
+
+### 2) Listar pedidos (obtener pedido_id)
+
+```bash
+curl http://127.0.0.1:5001/pedidos
+```
+
+Salida:
+
+```json
+[[1,"CREADO",3,null,"2025-12-19 17:03:38",null]]
+```
+
+### 3) Notificar pedido listo (CU-02)
+
+```bash
+curl -X POST http://127.0.0.1:5001/notify \
+  -H 'Content-Type: application/json' \
+  -d '{"pedido_id":1,"microbit_cliente_id":3}'
+```
+
+Salida:
+
+```json
+true
+```
+
+### 4) Listar notificaciones (obtener notif_id)
+
+```bash
+curl http://127.0.0.1:5001/notificaciones
+```
+
+Salida:
+
+```json
+[[1,1,3,"ALERT_READY","2025-12-19 17:03:52",null,0]]
+```
+
+### 5) ACK de notificación
+
+```bash
+curl -X POST http://127.0.0.1:5001/notify/1/ack
+```
+
+Salida:
+
+```json
+true
+```
+
+### 6) Cerrar pedido / delivered
+
+```bash
+curl -X POST http://127.0.0.1:5001/pedido/1/delivered
+```
+
+Salida:
+
+```json
+true
+```
