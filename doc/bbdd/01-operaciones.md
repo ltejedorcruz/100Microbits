@@ -114,11 +114,71 @@ curl http://127.0.0.1:5001/microbits
 ```
 
 
-## Conclusiones Paso 1:
+### Conclusiones Paso 1:
 
 * `python3 main.py` levanta servidor Flask correctamente.
 * `GET /health` devuelve `{"ok":true}`.
 * `POST /microbit` inserta registros y devuelve `true`.
 * `GET /microbits` devuelve la lista con los registros insertados.
 
+## Paso 02 — Modelo relacional real + endpoints mínimos (mesas + asociación)
+
+## Objetivo
+Ampliar el esqueleto Flask+SQLite para soportar entidades del dominio restaurante y el CU-01 (asociación cliente <-> mesa), manteniendo integridad referencial (FKs) y evidencias reproducibles.
+
+## Tablas implicadas
+- microbit
+- mesa
+- asociacion
+
+## Endpoints añadidos
+- POST /mesa
+- GET /mesas
+- POST /assoc
+
+## Evidencia (curl + salidas reales)
+
+### 1) Crear mesa (tabla `mesa`)
+```bash
+curl -X POST http://127.0.0.1:5001/mesa \
+  -H 'Content-Type: application/json' \
+  -d '{"numero":10,"microbit_mesa_id":4}'
+````
+
+Salida:
+
+```json
+true
+```
+
+### 2) Consultar mesas (obtener mesa_id real)
+
+```bash
+curl http://127.0.0.1:5001/mesas
+```
+
+Salida:
+
+```json
+[[1,10,4,"LIBRE","2025-12-19 10:54:46"]]
+```
+
+### 3) Asociar microbit cliente a mesa (CU-01 /assoc)
+
+```bash
+curl -X POST http://127.0.0.1:5001/assoc \
+  -H 'Content-Type: application/json' \
+  -d '{"microbit_cliente_id":3,"mesa_id":1,"rssi":-62,"origen":"DTW"}'
+```
+
+Salida:
+
+```json
+true
+```
+
+### Notas de diseño
+
+* `mesa_id` pertenece a la tabla `mesa`, no a `microbit`.
+* La FK en `asociacion(mesa_id)` obliga a crear primero la mesa y evita incoherencias.
 

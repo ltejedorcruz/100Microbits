@@ -1,6 +1,8 @@
 from flask import Flask, jsonify, request
 from db import create_tables
 import microbits_controller
+import mesas_controller
+import asociaciones_controller
 
 app = Flask(__name__)
 
@@ -28,6 +30,32 @@ def insert_microbit():
 def delete_microbit(mb_id):
     result = microbits_controller.delete_microbit(mb_id)
     return jsonify(result)
+
+@app.route("/mesas", methods=["GET"])
+def get_mesas():
+    return jsonify(mesas_controller.get_mesas())
+
+@app.route("/mesa", methods=["POST"])
+def insert_mesa():
+    body = request.get_json()
+    result = mesas_controller.insert_mesa(body["numero"], body["microbit_mesa_id"])
+    return jsonify(result)
+
+@app.route("/assoc", methods=["POST"])
+def asociar_cliente_a_mesa():
+    body = request.get_json()
+
+    microbit_cliente_id = body["microbit_cliente_id"]
+    mesa_id = body["mesa_id"]
+    rssi = body.get("rssi")
+    origen = body.get("origen")
+
+    try:
+        asociaciones_controller.cerrar_asociaciones_activas(microbit_cliente_id)
+        asociaciones_controller.crear_asociacion(microbit_cliente_id, mesa_id, rssi, origen)
+        return jsonify(True)
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 400
 
 if __name__ == "__main__":
     create_tables()
