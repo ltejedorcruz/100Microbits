@@ -182,3 +182,64 @@ true
 * `mesa_id` pertenece a la tabla `mesa`, no a `microbit`.
 * La FK en `asociacion(mesa_id)` obliga a crear primero la mesa y evita incoherencias.
 
+
+# Paso 04 — Estado de mesas + desconectada por timeout
+
+Queremos proveer un endpoint de “estado en tiempo real” que marque una mesa como DESCONECTADA si no se reciben señales (heartbeat) durante X segundos.
+
+## Endpoints añadidos
+- POST /microbit/<id>/heartbeat
+- GET /mesas/estado?timeout=<seg>
+
+## Migración (compatibilidad con BD existente)
+Se añadió migración para soportar BDs ya creadas, incorporando:
+- microbit.last_seen_ts (TEXT)
+- microbit.activo (INTEGER)
+- microbit.last_seen_epoch (INTEGER) para cálculo robusto del timeout
+
+Verificación:
+```bash
+sqlite3 restaurante.db "PRAGMA table_info(microbit);"
+````
+
+## Evidencia (curl + salidas reales)
+
+### 1) Heartbeat (marca last_seen)
+
+```bash
+curl -X POST http://127.0.0.1:5001/microbit/4/heartbeat
+```
+
+Salida:
+
+```json
+true
+```
+
+### 2) Estado con timeout=10 (debe ser LIBRE)
+
+```bash
+curl "http://127.0.0.1:5001/mesas/estado?timeout=10"
+```
+
+Salida:
+
+```json
+[[1,10,4,"LIBRE","2025-12-21 19:45:19",1766346319,"LIBRE"]]
+```
+
+### 3) Simulación desconexión con timeout=0 (debe ser DESCONECTADA)
+
+```bash
+curl "http://127.0.0.1:5001/mesas/estado?timeout=0"
+```
+
+Salida:
+
+```json
+[[1,10,4,"LIBRE","2025-12-21 19:45:19",1766346319,"DESCONECTADA"]]
+```
+
+
+## Nota técnica
+Cálculo de timeout usando epoch (strftime('%s','now')) para evitar problemas de parsing de fechas.

@@ -1,5 +1,5 @@
 from flask import Flask, jsonify, request
-from db import create_tables
+from db import create_tables, migrate_schema
 import microbits_controller
 import mesas_controller
 import asociaciones_controller
@@ -57,7 +57,20 @@ def asociar_cliente_a_mesa():
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 400
 
+@app.route("/microbit/<mb_id>/heartbeat", methods=["POST"])
+def heartbeat(mb_id):
+    # marca last_seen_ts = now
+    result = mesas_controller.marcar_last_seen_microbit(mb_id)
+    return jsonify(result)
+
+@app.route("/mesas/estado", methods=["GET"])
+def estado_mesas():
+    # timeout por query param: /mesas/estado?timeout=10
+    timeout = request.args.get("timeout", default=10, type=int)
+    return jsonify(mesas_controller.get_estado_mesas(timeout))
+
 if __name__ == "__main__":
     create_tables()
+    migrate_schema()
     app.run(host="0.0.0.0", port=5001, debug=False)
 
