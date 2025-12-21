@@ -100,3 +100,26 @@ def create_tables():
         cursor.execute(table)
     db.commit()
 
+def migrate_schema():
+    db = get_db()
+    cursor = db.cursor()
+
+    # Intentar añadir columnas si no existen (SQLite no tiene IF NOT EXISTS en ADD COLUMN antiguamente,
+    # así que capturamos el error).
+    try:
+        cursor.execute("ALTER TABLE microbit ADD COLUMN last_seen_ts TEXT")
+    except Exception:
+        pass
+
+    try:
+        cursor.execute("ALTER TABLE microbit ADD COLUMN activo INTEGER NOT NULL DEFAULT 1")
+    except Exception:
+        pass
+
+    try:
+        cursor.execute("ALTER TABLE microbit ADD COLUMN last_seen_epoch INTEGER")
+    except Exception:
+        pass
+
+    db.commit()
+

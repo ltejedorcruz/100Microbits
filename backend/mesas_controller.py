@@ -20,3 +20,48 @@ def get_by_id(mesa_id):
     cursor.execute("SELECT id, numero, microbit_mesa_id, estado, updated_ts FROM mesa WHERE id = ?", [mesa_id])
     return cursor.fetchone()
 
+def update_estado(mesa_id, estado):
+    db = get_db()
+    cursor = db.cursor()
+    statement = "UPDATE mesa SET estado = ?, updated_ts = datetime('now') WHERE id = ?"
+    cursor.execute(statement, [estado, mesa_id])
+    db.commit()
+    return True
+
+def marcar_last_seen_microbit(microbit_id):
+    db = get_db()
+    cursor = db.cursor()
+    statement = """
+        UPDATE microbit
+        SET last_seen_ts = datetime('now'),
+            last_seen_epoch = strftime('%s','now')
+        WHERE id = ?
+    """
+    cursor.execute(statement, [microbit_id])
+    db.commit()
+    return True
+
+def get_estado_mesas(timeout_seconds=10):
+    db = get_db()
+    cursor = db.cursor()
+
+    statement = f"""
+    SELECT
+      mesa.id,
+      mesa.numero,
+      mesa.microbit_mesa_id,
+      mesa.estado,
+      microbit.last_seen_ts,
+      microbit.last_seen_epoch,
+      CASE
+        WHEN microbit.last_seen_epoch IS NULL THEN 'DESCONECTADA'
+        WHEN (CAST(strftime('%s','now') AS INTEGER) - CAST(microbit.last_seen_epoch AS INTEGER)) > {int(timeout_seconds)} THEN 'DESCONECTADA'
+        ELSE mesa.estado
+      END AS estado_calculado
+    FROM mesa
+    JOIN microbit ON microbit.id = mesa.microbit_mesa_id
+    ORDER BY mesa.numero ASC;
+    """
+    cursor.execute(statement)
+    return cursor.fetchall()
+

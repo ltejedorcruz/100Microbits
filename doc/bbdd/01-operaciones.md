@@ -233,6 +233,7 @@ Salida:
 true
 ```
 
+
 ### 4) Listar notificaciones (obtener notif_id)
 
 ```bash

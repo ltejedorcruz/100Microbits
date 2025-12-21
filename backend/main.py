@@ -1,5 +1,5 @@
 from flask import Flask, jsonify, request
-from db import create_tables
+from db import create_tables, migrate_schema
 import microbits_controller
 import mesas_controller
 import asociaciones_controller
@@ -98,5 +98,6 @@ def get_notificaciones():
 
 if __name__ == "__main__":
     create_tables()
+    migrate_schema()
     app.run(host="0.0.0.0", port=5001, debug=False)
 
