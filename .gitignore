@@ -1,0 +1,10 @@
+.DS_Store
+**/.DS_Store
+backend/myvenv/
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+
+# DB generada localmente
+backend/restaurante.db
+*.db
