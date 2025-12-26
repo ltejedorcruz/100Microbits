@@ -28,6 +28,7 @@ MAX_RESENT = 10
 # ids de los mensajes ya propagados para un tipo:
 ids_sent_mr = []
 ids_sent_ma = []
+ids_sent_md = []
 MAX_IDS = 20
 
 
@@ -168,6 +169,8 @@ def manage_mesh(raw_msg):
         # Si NO coincide la mesa -> añadir msg para reeenviar
         elif m_type == "MD" and raw_msg not in mesh_dels.keys():
             mesh_dels[raw_msg] = 0
+            # Añadir a mensajes ya propagados:
+            add_id_type(m_id, ids_sent_md)
 
     else:
 
