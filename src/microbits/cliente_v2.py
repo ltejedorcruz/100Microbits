@@ -4,7 +4,7 @@ from utils_microbits import get_mag
 
 
 # Configura un identificador único para este micro:bit
-IDENTIFIER = "CLIENTE_A"
+IDENTIFIER = "CA"
 
 # Periodo de emisión del mensaje, en milisegundos
 PERIOD = 100

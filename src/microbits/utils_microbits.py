@@ -1,6 +1,7 @@
 from microbit import *
 import math
 
+
 # Magnitud actual:
 def get_mag():
     x = accelerometer.get_x()

@@ -4,9 +4,7 @@ from utils_microbits import get_mag
 
 
 # Configura un identificador único para este micro:bit
-IDENTIFIER = "MESA_A"
-# Índice de la mesa:
-ID = IDENTIFIER[-1]
+IDENTIFIER = "A"
 
 # Margen de diferencia permitido para considerar que el movimiento es "igual"
 UMBRAL_DTW = 800            # Similitud de la vibración
@@ -33,12 +31,16 @@ def send_mesh_packages():
     # MESH REQs de esta mesa:
     for req in msgs_mesh:
         radio.send(req)
+        print(req, "->OWN")
 
     # Inundación con límite de 5 reenvíos incrementando
     for dicc in [mesh_reqs, mesh_acks, mesh_dels]:
         for msg in list(dicc.keys()):
+
             radio.send(msg)
             dicc[msg] += 1
+            print(msg, "->", dicc[msg])
+
             if dicc[msg] >= 5:
                 del dicc[msg]
 
@@ -56,13 +58,13 @@ def verify_same_cli(client_id) -> bool:
             return True
 
     # Ver si está en mensajes MESH_REQ reenviados:
-    for i in range(len(mesh_reqs)):
-        if (client_id == mesh_reqs[i].split(':')[3]):
+    for msg in mesh_reqs:
+        if (client_id == msg.split(':')[3]):
             return True
 
     # Ver si está en los MESH_ACK reenviados:
-    for i in range(len(mesh_acks)):
-        if (client_id == mesh_acks[i].split(':')[3]):
+    for msg in mesh_acks:
+        if (client_id == msg.split(':')[3]):
             return True
 
     return False
@@ -92,9 +94,9 @@ def manage_clients(raw_msg):
             if diff_promedio < UMBRAL_DTW:
                 display.show(Image.HEART)
 
-                # Creamos mensaje MESH: "MESH_REQ:ID_MSG:ORIGEN:CLIENTE"
-                id_msg = str(running_time()) + ID
-                msg_mesh = "MESH_REQ:" + id_msg + ":" + IDENTIFIER
+                # Creamos mensaje MESH: "MESH_REQ:ID_MSG:ORIGEN_mesa:CLIENTE"
+                id_msg = str(running_time()) + IDENTIFIER
+                msg_mesh = "MR:" + id_msg + ":" + IDENTIFIER
                 msg_mesh += ":" + client_id
                 msgs_mesh.append(msg_mesh)
 
@@ -115,21 +117,10 @@ def manage_mesh(raw_msg):
     # cliente a asociarse
     m_client = parts[3]
 
-    # Mostrador desasocia cliente de mesa:
-    if m_type == "MESH_DEL":
-
-        # Si coincide la mesa y el cliente de la mesa -> quitar
-        if m_origen == IDENTIFIER and m_client in clients:
-            clients.remove(m_client)
-
-        # Si NO coincide la mesa -> añadir msg para reeenviar
-        if m_origen != IDENTIFIER and raw_msg not in mesh_dels.keys():
-            mesh_dels[raw_msg] = 0
-
-    elif m_origen != IDENTIFIER:
+    if m_origen != IDENTIFIER:
 
         # Añadir a diccionarios de red mesh:
-        if m_type == "MESH_REQ" and raw_msg not in mesh_reqs.keys():
+        if m_type == "MR" and raw_msg not in mesh_reqs.keys():
             # Añadir si NO está en ACKs ni en REQs:
             if raw_msg not in mesh_acks.keys():
                 mesh_reqs[raw_msg] = 0
@@ -138,26 +129,41 @@ def manage_mesh(raw_msg):
                 if m_client in clients:
                     clients.remove(m_client)
 
-        elif m_type == "MESH_ACK" and raw_msg not in mesh_acks.keys():
+        elif m_type == "MA" and raw_msg not in mesh_acks.keys():
             # Añadir si está en REQs y eliminarlo de REQs:
             # Si NO estaba en ACKs -> se guarda
             if raw_msg in mesh_reqs.keys():
                 del mesh_reqs[raw_msg]
             mesh_acks[raw_msg] = 0
 
+        # Si NO coincide la mesa -> añadir msg para reeenviar
+        elif m_type == "MD" and raw_msg not in mesh_dels.keys():
+            mesh_dels[raw_msg] = 0
+
     else:
 
         # Llega el ACK para asociar un cliente a esta mesa:
-        if m_type == "MESH_ACK" and len(msgs_mesh) != 0:
+        if m_type == "MA" and len(msgs_mesh) != 0:
 
             # Eliminar mensaje MESH REQ y añadir a cliente asociado si es
-            for i in range(len(msgs_mesh)):
-                if (m_client == msgs_mesh[i].split(':')[3]):
+            for i in range(len(msgs_mesh) - 1, -1, -1):
+                if m_client == msgs_mesh[i].split(':')[3].strip():
                     del msgs_mesh[i]
-                    clients.append(m_client)
+
+                    if m_client not in clients:
+                        clients.append(m_client)
+
+                        display.show(Image.YES)
+                        sleep(1000)
+
+                    print("Succeded association!")
+
+        # Si coincide la mesa y el cliente de la mesa -> quitar
+        elif m_type == "MD" and m_client in clients:
+            clients.remove(m_client)
 
 
-# Mesa RED MESH:
+# Mesa RED MESH y RX de clientes:
 def main():
     # Encender el RX, aumentar cola de mensajes y su tamaño a 100bytes:
     radio.on()
@@ -189,16 +195,16 @@ def main():
 
             # Intentar recibir ráfaga del cliente y extraer datos
             dbm = received[1]  # Potencia de señal
-            raw_msg = str(received[0][3:], 'utf8')
+            raw_msg = str(received[0][3:], 'utf8').strip()
 
             try:
                 # --- CASO A -> CLIENTE intentando asociarse ---
-                if "CLIENTE_" in raw_msg:
+                if "C" == raw_msg[0]:
                     if dbm > UMBRAL_PW and media_mags > 1100 and mag_local > 1100:
                         manage_clients(raw_msg)
 
                 # --- CASO B -> mensaje de la RED MESH ---
-                elif "MESH_" in raw_msg:
+                elif 'M' == raw_msg[0]:
                     manage_mesh(raw_msg)
 
             # Ignorar mensajes mal formateados y volver a escuchar
