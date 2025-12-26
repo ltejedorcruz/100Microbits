@@ -65,19 +65,23 @@ def main():
             while True:
 
                 # Leer mensajes del micro:bit gateway:
+                # M...:ID:ORIGEN:CLIENTE
                 line = ser_micro.readline().decode('utf-8').strip()
+                parts = line.split(':')
+                type = parts[0]
+
                 if line:
                     try:
                         # micro:bit gateway enviado lo recibido al pc con print
                         # Formato: "MESH_...:ID:ORIGEN:CLIENTE"
-                        if "MR" in line:
+                        if "MR" == type:
                             print(f"[MESH_REQ]: {line}")
                             mesh_req(ser_micro, line)
 
-                        elif "MA" in line:
+                        elif "MA" == type:
                             print(f"[MESH_ACK]: {line}")
 
-                        elif "MD" in line:
+                        elif "MD" == type:
                             print(f"[MESH_DEL]: {line}")
                             # Integrar lógica del MESH_DEL en la API!!!
 
