@@ -264,7 +264,7 @@ curl -X POST http://127.0.0.1:5001/microbit/4/heartbeat
 ```bash
 curl "http://127.0.0.1:5001/mesas/estado?timeout=10"
 ```
-### 4) Listar notificaciones (obtener notif_id)
+### 3) Listar notificaciones (obtener notif_id)
 
 ```bash
 curl http://127.0.0.1:5001/notificaciones
@@ -277,7 +277,7 @@ Salida:
 [[1,10,4,"LIBRE","2025-12-21 19:45:19",1766346319,"LIBRE"]]
 ```
 
-### 3) Simulación desconexión con timeout=0 (debe ser DESCONECTADA)
+### 4) Simulación desconexión con timeout=0 (debe ser DESCONECTADA)
 
 ```bash
 curl "http://127.0.0.1:5001/mesas/estado?timeout=0"
