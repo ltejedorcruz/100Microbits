@@ -59,6 +59,18 @@ def asociar_cliente_a_mesa():
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 400
 
+@app.route("/microbit/<mb_id>/heartbeat", methods=["POST"])
+def heartbeat(mb_id):
+    # marca last_seen_ts = now
+    result = mesas_controller.marcar_last_seen_microbit(mb_id)
+    return jsonify(result)
+
+@app.route("/mesas/estado", methods=["GET"])
+def estado_mesas():
+    # timeout por query param: /mesas/estado?timeout=10
+    timeout = request.args.get("timeout", default=10, type=int)
+    return jsonify(mesas_controller.get_estado_mesas(timeout))
+
 @app.route("/pedidos", methods=["GET"])
 def get_pedidos():
     return jsonify(pedidos_controller.get_pedidos())
