@@ -5,7 +5,7 @@ from utils_microbits import send_brust
 from microbit_api_manager import ApiManager
 
 # --- CONFIGURACIÓN API ---
-API_URL = "http://127.0.0.1:5001"
+API_URL = "http://0.0.0.0:5001"
 
 # Configuración del micro:bit
 PID_MICROBIT = 516
