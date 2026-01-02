@@ -1,8 +1,8 @@
 import serial
 import time
 import serial.tools.list_ports as list_ports
-import requests
-import sys
+from utils_microbits import send_brust
+from microbit_api_manager import ApiManager
 
 # --- CONFIGURACIÓN API ---
 API_URL = "http://127.0.0.1:5001"
@@ -17,6 +17,50 @@ TIMEOUT = 0.1
 ids_msgs = []
 # Ráfaga de paquetes a enviar:
 burst = 10
+
+
+def rec_new_client(api, parts):
+    if len(parts) >= 2:
+        id_msg = parts[1]
+
+        # Darle un ID único al microbit cliente encendido de la API/BS:
+        out = api.client_on(id_msg)
+        match out:
+            case "ER":
+                raise Exception("API Error")
+            case _:
+                name_cliente = out
+        
+        # Mandar respuesta al microbit que envió el mensaje NC:
+        # Este mensaje no se propaga por la red mesh, asumir que se encuentra en mostrador
+        # NC:ID:CLIENTE_NAME
+        nc_msg = f"NC:{id_msg}:{name_cliente}\n"
+        send_brust(api, nc_msg, burst)
+
+        print(f"{nc_msg} -> New NC ack sent")
+
+
+def rec_del_client(api, parts):
+    if len(parts) >= 3:
+        id_msg = parts[1]
+        name_cliente = parts[2]
+
+        # Desactivar el microbit cliente en la API/BS:
+        out = api.client_off(name_cliente)
+        match out:
+            case "ER":
+                raise Exception("API Error")
+            
+            case _:
+                # Mandar respuesta al microbit que envió el mensaje DC:
+                # Este mensaje no se propaga por la red mesh, asumir que se encuentra en mostrador
+                # DC:ID:CLIENTE_NAME
+                dc_msg = f"DC:{id_msg}:{name_cliente}\n"
+
+                # Enviar ráfaga de 10 DCs
+                send_brust(api, dc_msg, burst)
+
+                print(f"{dc_msg} -> New DC ack sent")
 
 
 def rec_mesh_req(api, parts):
@@ -49,9 +93,7 @@ def rec_mesh_req(api, parts):
             ack_msg = f"MA:{m_id}:{m_origen}:{m_client}\n"
 
             # Enviar ráfaga de 10 ACKs
-            for i in range(burst):
-                api.micro.write(ack_msg.encode('utf-8'))
-                time.sleep(0.05)
+            send_brust(api, ack_msg)
 
             print(f"{ack_msg} -> New ACKs sent")
 
@@ -65,146 +107,9 @@ def send_mesh_del(api, mesa_name, cliente_name):
     ids_msgs.append(id_msg)
 
     # Enviar ráfaga de 10 DELs
-    for i in range(burst):
-        api.micro.write(del_msg.encode('utf-8'))
-        time.sleep(0.05)
+    send_brust(api, del_msg)
 
     print(f"{del_msg} -> New DELs sent")
-
-
-
-# Clase para gestionar las llamadas al backend de la API
-class ApiManager:
-
-    # Constructor del manejador de la API:
-    def __init__(self, ser_micro):
-        self.micro = ser_micro         # Micro:bit gateway conectado al PC
-        self.map_id_clientes = {}      # Ej: "CA" -> 1 (ID del microbit cliente en BD)
-        self.map_id_mesas = {}         # Ej: "A" -> 1 (ID del microbit mesa en BD)
-        self.map_id_mesas_clientes = {} # Ej: "A" -> ["CA", "CB", ...] (Clientes asociados a mesa)
-        self.load_data()
-
-    # Cargar datos de la BS en memoria de la API:
-    def load_data(self):
-        """Carga los microbits y mesas de la API para mapear HW_UID a DB_ID"""
-        try:
-            print("--- Loading data from  API... ---")
-            
-            # 1. Obtener Clientes:
-            r_mb = requests.get(f"{API_URL}/microbits")
-            if r_mb.status_code == 200:
-                # La API devuelve lista de microbits con sus datos: [[id, nombre_mb_cliente], ...]
-                for m in r_mb.json():
-                    # ej -> m[0] = 1, m[1] = "CA"
-                    self.map_id_clientes[m[1]] = m[0]
-                print(f"Clients loaded: {self.map_id_clientes}")
-
-            # 2. Obtener Mesas:
-            r_mesas = requests.get(f"{API_URL}/mesas")
-            if r_mesas.status_code == 200:
-                # La API devuelve: [[id, nombre_mb_mesa], ...]
-                for mesa in r_mesas.json():
-                    id_mesa = mesa[0]
-                    nombre_mesa = mesa[1]
-                    
-                    self.map_id_mesas[nombre_mesa] = id_mesa
-                
-                print(f"Loaded tables: {self.map_id_mesas}")
-
-            # 3. Obtener Clientes en Mesas:
-            r_mcs = requests.get(f"{API_URL}/mesas/clientes")
-            if r_mcs.status_code == 200:
-                # La API devuelve: [[id_mesa, [id_cliente1, id_cliente2, ...]], ...]
-                for mesa in r_mcs.json():
-                    # Mesa:
-                    id_mesa = mesa[0]
-                    nombre_mesa = [nombre for nombre, id in self.map_id_mesas.items() if id == id_mesa][0]
-
-                    # Clientes asociados a la mesa:
-                    ids_clientes = mesa[1]
-                    nombres_clientes = []
-                    for id_cliente in ids_clientes:
-                        nombre_cliente = [nombre for nombre, id in self.map_id_clientes.items() if id == id_cliente][0]
-                        nombres_clientes.append(nombre_cliente)
-                    
-                    self.map_id_mesas_clientes[nombre_mesa] = nombres_clientes
-                
-                print(f"Table ocupation loaded: {self.map_id_mesas}")
-                
-        except Exception as e:
-            print(f"[ERROR API] Connection failed: {e}")
-            sys.exit(1)
-
-
-    # Asociar cliente a mesa en la BS:
-    def asociar_mesa(self, name_mesa, name_cliente):
-        """Llama al endpoint /assoc""" 
-        mesa_id = self.map_id_mesas.get(name_mesa)
-        cliente_id = self.map_id_clientes.get(name_cliente)
-        
-        # Ver si está asociado a alguna mesa ya:
-        for mesa, clientes in self.map_id_mesas_clientes.items():
-            if name_cliente in clientes:
-                if mesa == name_mesa:
-                    print(f"⚠️ [API] Client {name_cliente} already associated in this table -> {name_mesa}")
-                    return "IN"
-                else:
-                    print(f"⚠️ [API] Client {name_cliente} already associated in table -> {mesa} -> Changing to table: {name_mesa}")
-                    self.desasociar_mesa(mesa, name_cliente)
-                    return "D:" + mesa
-
-        # Llegado a este punto asumir que se asocia a la mesa nueva:
-        payload = {
-            "cliente_id": cliente_id,
-            "mesa_id": mesa_id
-        }
-
-        try:
-
-            r = requests.post(f"{API_URL}/assoc", json=payload)
-            if r.status_code == 200:
-                print(f"✅ [API] Association OK: Client {name_cliente} -> Table {name_mesa}")
-                return "OK"
-            else:
-                print(f"❌ [API] Error {r.status_code}: {r.text}")
-                return "ER"
-
-        except Exception as e:
-            print(f"❌ [API] Connection failed: {e}")
-            sys.exit(1)
-    
-
-    # Desasociar cliente de mesa en la BS:
-    def desasociar_mesa(self, name_mesa, name_cliente):
-        """Llama al endpoint /deassoc""" 
-        mesa_id = self.map_id_mesas.get(name_mesa)
-        cliente_id = self.map_id_clientes.get(name_cliente)
-
-        # Ver si está asociado a esta mesa:
-        if name_cliente not in self.map_id_mesas_clientes.get(name_mesa, []):
-            print(f"⚠️ [API] Client {name_cliente} not linked in table -> {name_mesa}")
-            return "NO"
-        
-        payload = {
-            "cliente_id": cliente_id,
-            "mesa_id": mesa_id
-        }
-
-        # Crear llamada a la API/endpoint para desasociar cliente de mesa !!!
-        try:
-            r = requests.post(f"{API_URL}/deassoc", json=payload)
-
-            if r.status_code == 200:
-                print(f"✅ [API] Desaccionation OK: Client {name_cliente} -> Table {name_mesa}")
-                return "OK"
-            else:
-                print(f"❌ [API] Error {r.status_code}: {r.text}")
-                return "ER"
-            
-        except Exception as e:
-            print(f"❌ [API] Connection failed: {e}")
-            sys.exit(1)
-
     
 
 # Busca el puerto serie donde está conectado el micro:bit
@@ -243,13 +148,20 @@ def main():
                 line = ser_micro.readline().decode('utf-8').strip()
                 parts = line.split(':')
                 type = parts[0]
-                id_msg = parts[1]
 
                 if line:
                     try:
                         # micro:bit gateway enviado lo recibido al pc con print
-                        # Formato: "MESH_...:ID:ORIGEN:CLIENTE"
-                        if "MR" == type:
+                        # Formato: "M(N)...:ID:ORIGEN:CLIENTE"
+                        if "NC" == type:
+                            print(f"[NEW_CLIENT -> ON -> MICROBIT]: {line}")
+                            rec_new_client(api, parts)
+
+                        elif "DC" == type:
+                            print(f"[DEL_CLIENT -> OFF -> MICROBIT]: {line}")
+                            rec_del_client(api, parts)
+
+                        elif "MR" == type:
                             print(f"[MESH_REQ]: {line}")
                             rec_mesh_req(api, parts)
 
