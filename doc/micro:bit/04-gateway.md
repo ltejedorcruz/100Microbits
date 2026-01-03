@@ -110,4 +110,4 @@ El script del PC (`mostrador_v2.py`) funciona junto con el gateway así:
 
 ## Conclusión
 
-El micro:bit gateway permite conectar la red radio mesh con el PC de forma simple y robusta, reenviando mensajes en ambos sentidos (radio↔serie) sin cargar a las mesas con lógica de comunicación con el ordenador.
+El micro:bit gateway permite conectar la red radio mesh con el PC de forma simple y robusta, reenviando mensajes en ambos sentidos (radio<->serie) sin cargar a las mesas con lógica de comunicación con el ordenador.
