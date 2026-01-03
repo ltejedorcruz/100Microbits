@@ -1,4 +1,4 @@
-# Entorno de Python para el mostrador (PC)
+# Entorno de Python 
 
 ## Objetivo
 
