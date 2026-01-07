@@ -2,6 +2,7 @@ import sqlite3
 
 DATABASE_NAME = "restaurante.db"
 
+
 def get_db():
     conn = sqlite3.connect(DATABASE_NAME)
     conn.execute("PRAGMA foreign_keys = ON;")
@@ -122,4 +123,40 @@ def migrate_schema():
         pass
 
     db.commit()
+
+
+# --- ¡¡¡¡¡ NECESIDAD PARA APIMANAGER (solo necesito esto de momento) !!!!!---
+# TABLAS:
+# MESA -> id, nombre('A', 'B', ...)
+# CLIENTE -> id, nombre('CA', 'CB', ...), activo(1/0)
+# ASOCIACION -> id, id_mesa(1:N), id_cliente(único)
+
+# --- Tablas necesarias para ApiManager---
+def create_tables():
+    tables = [
+        # Clientes (microbits clientes -> nombre = 'CA', 'CB', ...; activo = 1/0)
+        """CREATE TABLE IF NOT EXISTS cliente(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL UNIQUE,
+            activo INTEGER NOT NULL DEFAULT 0,
+        );""",
+
+        # Mesas (microbits de las mesas -> nombre = 'A', 'B', ...)
+        """CREATE TABLE IF NOT EXISTS mesa(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL UNIQUE,
+        );""",
+
+        # Asociación cliente↔mesa (id_cliente único -> 0:1, id_mesa -> 0:N)
+        """CREATE TABLE IF NOT EXISTS asociacion(
+            cliente_id INTEGER NOT NULL PRIMARY KEY UNIQUE,
+            mesa_id INTEGER NOT NULL,
+            FOREIGN KEY (cliente_id) REFERENCES cliente(id)
+              ON DELETE NO ACTION ON UPDATE NO ACTION,
+            FOREIGN KEY (mesa_id) REFERENCES mesa(id)
+              ON DELETE NO ACTION ON UPDATE NO ACTION
+        );""",
+
+    ]
+
 

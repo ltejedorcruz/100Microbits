@@ -113,3 +113,73 @@ if __name__ == "__main__":
     migrate_schema()
     app.run(host="0.0.0.0", port=5001, debug=False)
 
+
+
+# --- ENDPOINTS EXISTENTES ajustados -> para ApiManager ---
+
+@app.route("/clientes", methods=["GET"])
+def get_microbits():
+    # ApiManager necesita -> [[id, nombre, activo], ...]
+    # microbits_controller.get_microbits_names() -> [id, nombre, activo] de todos en lista
+    return jsonify(microbits_controller.get_microbits_names())
+
+@app.route("/mesas", methods=["GET"])
+def get_mesas():
+    # ApiManager necesita -> [[id, nombre_mesa], ...]
+    # mesas_controller.get_mesas_names() -> [id, nombre_mesa] de todos en lista
+    return jsonify(mesas_controller.get_mesas_names())
+
+# --- NUEVOS ENDPOINTS necesarios -> para ApiManager ---
+
+@app.route("/clientes/on", methods=["GET"])
+def client_on():
+    """Busca un cliente libre, lo activa y devuelve sus datos"""
+    client = microbits_controller.get_available_client()
+    if client:
+        c_id, c_name = client
+        microbits_controller.set_activo_status(c_id, True)
+        return jsonify({"id": c_id, "name": c_name})
+    return jsonify({"error": "No available clients"}), 404
+
+@app.route("/clientes/off/<int:c_id>", methods=["GET"])
+def client_off(c_id):
+    """Desactiva un cliente"""
+    microbits_controller.set_activo_status(c_id, False)
+    # Al apagarlo --> desasociar_cliente
+    if asociaciones_controller.val_asociacion_activa(c_id):
+        asociaciones_controller.desasociar_cliente(c_id)
+    return jsonify(True)
+
+@app.route("/asociaciones", methods=["GET"])
+def get_mesas_clientes():
+    """Devuelve la ocupación actual de las mesas"""
+    return jsonify(asociaciones_controller.get_asociaciones())
+
+@app.route("/assoc", methods=["POST"])
+def asociar_cliente_a_mesa():
+    """Asocia un cliente a una mesa"""
+    body = request.get_json()
+    # ApiManager envía "cliente_id" y "mesa_id" en json
+    c_id = body["cliente_id"]
+    m_id = body["mesa_id"]
+    try:
+        if asociaciones_controller.val_asociacion_activa(c_id):
+            asociaciones_controller.desasociar_cliente(c_id)
+        asociaciones_controller.crear_asociacion(c_id, m_id)
+        return jsonify(True)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
+
+@app.route("/deassoc", methods=["POST"])
+def desasociar():
+    """Desasocia un cliente de una mesa -> True (False si no existía asociación)"""
+    body = request.get_json()
+    c_id = body["cliente_id"]
+    try:
+        if asociaciones_controller.val_asociacion_activa(c_id):
+            asociaciones_controller.desasociar_cliente(c_id)
+            return jsonify(True)
+        return jsonify(False)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
+    

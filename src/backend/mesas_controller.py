@@ -65,3 +65,13 @@ def get_estado_mesas(timeout_seconds=10):
     cursor.execute(statement)
     return cursor.fetchall()
 
+
+# --- Functions for ApiManager usage ---
+def get_mesas_names():
+    """Devuelve [id, nombre_mesa] para microbits de mesas"""
+    db = get_db()
+    cursor = db.cursor()
+    # ApiManager -> m[0]=id, m[1]=nombre
+    cursor.execute("SELECT mesa.id, mesa.nombre FROM mesa")
+    return cursor.fetchall()
+

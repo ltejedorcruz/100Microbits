@@ -2,6 +2,10 @@ import requests
 import sys
 
 
+# --- CONFIGURACIÓN API ---
+API_URL = "http://0.0.0.0:5001"
+
+
 # Clase para gestionar las llamadas al backend de la API según los mensajes recibidos de los microbits:
 class ApiManager:
 
@@ -17,14 +21,14 @@ class ApiManager:
 
     # Cargar datos de la BS en memoria de la API:
     def load_data(self):
-        """Carga los microbits y mesas de la API para mapear HW_UID a DB_ID"""
+        """Carga los microbits clientes y mesas de la API para mapear HW_UID a DB_ID"""
         try:
             print("--- Loading data from  API... ---")
             
             # 1. Obtener Clientes:
-            r_mb = requests.get(f"{API_URL}/microbits")
+            r_mb = requests.get(f"{API_URL}/clientes")
             if r_mb.status_code == 200:
-                # La API devuelve lista de microbits con sus datos: [[id, nombre_mb_cliente, actividad], ...]
+                # La API devuelve lista de clientes con sus datos: [[id, nombre_cliente, actividad], ...]
                 for m in r_mb.json():
                     # ej -> m[0] = 1, m[1] = "CA", m[2] = True(ON)/False(OFF)
                     self.map_id_clientes[m[1]] = m[0]
@@ -44,7 +48,7 @@ class ApiManager:
                 print(f"Loaded tables: {self.map_id_mesas}")
 
             # 3. Obtener Clientes en Mesas:
-            r_mcs = requests.get(f"{API_URL}/mesas/clientes")
+            r_mcs = requests.get(f"{API_URL}/asociaciones")
             if r_mcs.status_code == 200:
                 # La API devuelve: [[id_mesa, [id_cliente1, id_cliente2, ...]], ...]
                 for mesa in r_mcs.json():
@@ -70,7 +74,7 @@ class ApiManager:
 
     # Activar microbit cliente, asociándole un nombre que no esté activo en la BD:
     def client_on(self, id_msg):
-        """Llama al endpoint /microbit/on para activar el microbit cliente en la BS"""
+        """Llama al endpoint /cliente/on para activar el microbit cliente en la BS"""
         try:
             if id_msg in self.map_actcli_idmsgs.values():
                 # Ya hay un cliente activo con este id_msg de activación -> reenviar nombre:
@@ -79,7 +83,7 @@ class ApiManager:
                         print(f"⚠️ [API] Client {name} already active with this id_msg -> {id_msg}")
                         return name
 
-            r = requests.get(f"{API_URL}/microbit/on")
+            r = requests.get(f"{API_URL}/cliente/on")
 
             if r.status_code == 200:
                 reply = r.json()
@@ -104,12 +108,11 @@ class ApiManager:
 
     # Desactivar microbit cliente en la BS:
     def client_off(self, name_cliente):
-        """Llama al endpoint /microbit/off/{id_cliente} para desactivar el microbit cliente en la BS"""
+        """Llama al endpoint /cliente/off/{id_cliente} para desactivar el microbit cliente en la BS"""
         id_cliente = self.map_id_clientes.get(name_cliente)
 
         try:
-            r = requests.get(f"{API_URL}/microbit/off/{id_cliente}")
-
+            r = requests.get(f"{API_URL}/cliente/off/{id_cliente}")
             if r.status_code == 200:
                 # Poner que está inactiva el cliente:
                 self.map_active_clientes[name_cliente] = False
