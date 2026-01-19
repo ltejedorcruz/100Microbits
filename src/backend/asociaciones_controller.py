@@ -1,30 +1,30 @@
 from db import get_db
 
-def cerrar_asociaciones_activas(microbit_cliente_id):
-    db = get_db()
-    cursor = db.cursor()
-    statement = "UPDATE asociacion SET activa = 0, ts_fin = datetime('now') WHERE microbit_cliente_id = ? AND activa = 1"
-    cursor.execute(statement, [microbit_cliente_id])
-    db.commit()
-    return True
+# def cerrar_asociaciones_activas(microbit_cliente_id):
+#     db = get_db()
+#     cursor = db.cursor()
+#     statement = "UPDATE asociacion SET activa = 0, ts_fin = datetime('now') WHERE microbit_cliente_id = ? AND activa = 1"
+#     cursor.execute(statement, [microbit_cliente_id])
+#     db.commit()
+#     return True
 
-def crear_asociacion(microbit_cliente_id, mesa_id, rssi, origen):
-    db = get_db()
-    cursor = db.cursor()
-    statement = """INSERT INTO asociacion(microbit_cliente_id, mesa_id, ts_inicio, ts_fin, activa, rssi, origen)
-                   VALUES (?, ?, datetime('now'), NULL, 1, ?, ?)"""
-    cursor.execute(statement, [microbit_cliente_id, mesa_id, rssi, origen])
-    db.commit()
-    return True
+# def crear_asociacion(microbit_cliente_id, mesa_id, rssi, origen):
+#     db = get_db()
+#     cursor = db.cursor()
+#     statement = """INSERT INTO asociacion(microbit_cliente_id, mesa_id, ts_inicio, ts_fin, activa, rssi, origen)
+#                    VALUES (?, ?, datetime('now'), NULL, 1, ?, ?)"""
+#     cursor.execute(statement, [microbit_cliente_id, mesa_id, rssi, origen])
+#     db.commit()
+#     return True
 
-def get_asociacion_activa(microbit_cliente_id):
-    db = get_db()
-    cursor = db.cursor()
-    statement = """SELECT id, microbit_cliente_id, mesa_id, ts_inicio, ts_fin, activa, rssi, origen
-                   FROM asociacion
-                   WHERE microbit_cliente_id = ? AND activa = 1"""
-    cursor.execute(statement, [microbit_cliente_id])
-    return cursor.fetchone()
+# def get_asociacion_activa(microbit_cliente_id):
+#     db = get_db()
+#     cursor = db.cursor()
+#     statement = """SELECT id, microbit_cliente_id, mesa_id, ts_inicio, ts_fin, activa, rssi, origen
+#                    FROM asociacion
+#                    WHERE microbit_cliente_id = ? AND activa = 1"""
+#     cursor.execute(statement, [microbit_cliente_id])
+#     return cursor.fetchone()
 
 
 # --- Functions for ApiManager usage ---
@@ -32,7 +32,7 @@ def get_asociaciones():
     """Devuelve una lista de [[id_mesa, [id_cliente1, id_cliente2...], ...] con las asociaciones activas"""
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT mesa_id, microbit_cliente_id FROM asociacion")
+    cursor.execute("SELECT mesa_id, cliente_id FROM asociacion")
     rows = cursor.fetchall()
     
     mapping = {}
@@ -56,7 +56,7 @@ def desasociar_cliente(cliente_id):
         print(f"Error al eliminar asociación ó NO EXISTE: {e}")
         return False
     
-def asociar_cliente_a_mesa(cliente_id, mesa_id):
+def crear_asociacion(cliente_id, mesa_id):
     """Crear una nueva asociación entre cliente y mesa"""
     db = get_db()
     cursor = db.cursor()

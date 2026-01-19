@@ -1,7 +1,6 @@
 import serial
 import time
 import serial.tools.list_ports as list_ports
-from utils_microbits import send_brust
 from microbit_api_manager import ApiManager
 
 # Configuración del micro:bit
@@ -15,18 +14,30 @@ ids_msgs = []
 # Ráfaga de paquetes a enviar:
 burst = 10
 
+# Enviar ráfaga de mensajes por microbit mostrador (burst):
+def send_brust(api, msg, burst):
+    for i in range(burst):
+        api.micro.write(msg.encode('utf-8'))
+        time.sleep(0.05)
 
 def rec_new_client(api, parts):
     if len(parts) >= 2:
         id_msg = parts[1]
 
+        if id_msg in ids_msgs:
+            return
+        
+        ids_msgs.append(id_msg)
+
         # Darle un ID único al microbit cliente encendido de la API/BS:
         out = api.client_on(id_msg)
-        match out:
-            case "ER":
-                raise Exception("API Error")
-            case _:
-                name_cliente = out
+        
+        if out == "ER":
+            print(f"❌ [API] Error activating client")
+            return  # No enviar ACK si hay error
+        
+        # out es el nombre del cliente (ej: "CA")
+        name_cliente = out
         
         # Mandar respuesta al microbit que envió el mensaje NC:
         # Este mensaje no se propaga por la red mesh, asumir que se encuentra en mostrador
@@ -34,7 +45,7 @@ def rec_new_client(api, parts):
         nc_msg = f"NC:{id_msg}:{name_cliente}\n"
         send_brust(api, nc_msg, burst)
 
-        print(f"{nc_msg} -> New NC ack sent")
+        print(f"{nc_msg[:-1]} -> New NC ack sent")
 
 
 def rec_del_client(api, parts):
@@ -42,22 +53,27 @@ def rec_del_client(api, parts):
         id_msg = parts[1]
         name_cliente = parts[2]
 
+        if id_msg in ids_msgs:
+            return
+        
+        ids_msgs.append(id_msg)
+
         # Desactivar el microbit cliente en la API/BS:
         out = api.client_off(name_cliente)
-        match out:
-            case "ER":
-                raise Exception("API Error")
-            
-            case _:
-                # Mandar respuesta al microbit que envió el mensaje DC:
-                # Este mensaje no se propaga por la red mesh, asumir que se encuentra en mostrador
-                # DC:ID:CLIENTE_NAME
-                dc_msg = f"DC:{id_msg}:{name_cliente}\n"
+        
+        if out != "OK":
+            print(f"❌ [API] Error deactivating client: {name_cliente}")
+            return  # No enviar ACK si hay error
+        
+        # Mandar respuesta al microbit que envió el mensaje DC:
+        # Este mensaje no se propaga por la red mesh, asumir que se encuentra en mostrador
+        # DC:ID:CLIENTE_NAME
+        dc_msg = f"DC:{id_msg}:{name_cliente}\n"
 
-                # Enviar ráfaga de 10 DCs
-                send_brust(api, dc_msg, burst)
+        # Enviar ráfaga de 10 DCs
+        send_brust(api, dc_msg, burst)
 
-                print(f"{dc_msg} -> New DC ack sent")
+        print(f"{dc_msg[:-1]} -> New DC ack sent")
 
 
 def rec_mesh_req(api, parts):
@@ -65,34 +81,36 @@ def rec_mesh_req(api, parts):
         m_id, m_origen, m_client = parts[1], parts[2], parts[3]
 
         # Solo atender un REQ una vez NO varias
-        if m_id not in ids_msgs:
-            ids_msgs.append(m_id)
+        if m_id in ids_msgs:
+            return
 
-            # Asociar en la API -> BD:
-            out = api.asociar_mesa(m_origen, m_client)
-            match out[:1]:
-                case "IN":
-                    return
-                case "D:":
-                    old_mesa = out[2:]
-                    send_mesh_del(api, old_mesa, m_client)
-                    rec_mesh_req(api, parts)
-                case "ER":
-                    raise Exception("API Error")
-                case "OK":
-                    pass
-                case _:
-                    return
+        ids_msgs.append(m_id)
 
-            # Generar respuesta ACK para confirmar asociación y guardar en BD !!
-            # MA:ID:ORIGEN:CLIENTE
-            # ID_ACK = ID_REQ -> para que la mesa lo reconozca
-            ack_msg = f"MA:{m_id}:{m_origen}:{m_client}\n"
+        # Asociar en la API -> BD:
+        out = api.asociar_mesa(m_origen, m_client)
+        match out[:1]:
+            case "IN":
+                return
+            case "D:":
+                old_mesa = out[2:]
+                send_mesh_del(api, old_mesa, m_client)
+                rec_mesh_req(api, parts)
+            case "ER":
+                raise Exception("API Error")
+            case "OK":
+                pass
+            case _:
+                return
 
-            # Enviar ráfaga de 10 ACKs
-            send_brust(api, ack_msg)
+        # Generar respuesta ACK para confirmar asociación y guardar en BD !!
+        # MA:ID:ORIGEN:CLIENTE
+        # ID_ACK = ID_REQ -> para que la mesa lo reconozca
+        ack_msg = f"MA:{m_id}:{m_origen}:{m_client}\n"
 
-            print(f"{ack_msg} -> New ACKs sent")
+        # Enviar ráfaga de 10 ACKs
+        send_brust(api, ack_msg, burst)
+
+        print(f"{ack_msg[:-1]} -> New ACKs sent")
 
 
 def send_mesh_del(api, mesa_name, cliente_name):
@@ -106,7 +124,7 @@ def send_mesh_del(api, mesa_name, cliente_name):
     # Enviar ráfaga de 10 DELs
     send_brust(api, del_msg)
 
-    print(f"{del_msg} -> New DELs sent")
+    print(f"{del_msg[:-1]} -> New DELs sent")
     
 
 # Busca el puerto serie donde está conectado el micro:bit
@@ -127,18 +145,21 @@ def main():
     while True:
         ser_micro = find_comport(PID_MICROBIT, VID_MICROBIT)
 
-        # Inicializar gestor de API
-        api = ApiManager(ser_micro)
-
         if not ser_micro:
             print("Waiting for micro:bit...")
             time.sleep(2)
             continue
 
+        # Inicializar gestor de API
+        api = ApiManager(ser_micro)
+
         print(f"{ser_micro.name} already connected")
 
         try:
             while True:
+                # Evitar guardar más de 25 IDs de mensajes:
+                if len(ids_msgs) > 25:
+                    ids_msgs.pop(0)
 
                 # Leer mensajes del micro:bit gateway:
                 # M...:ID:ORIGEN:CLIENTE

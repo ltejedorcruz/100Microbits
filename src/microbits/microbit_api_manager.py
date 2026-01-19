@@ -48,7 +48,11 @@ class ApiManager:
                 print(f"Loaded tables: {self.map_id_mesas}")
 
             # 3. Obtener Clientes en Mesas:
-            r_mcs = requests.get(f"{API_URL}/asociaciones")
+            # Primero inicializar todas las mesas con listas vacías
+            for nombre_mesa in self.map_id_mesas.keys():
+                self.map_id_mesas_clientes[nombre_mesa] = []
+            
+            r_mcs = requests.get(f"{API_URL}/assocs")
             if r_mcs.status_code == 200:
                 # La API devuelve: [[id_mesa, [id_cliente1, id_cliente2, ...]], ...]
                 for mesa in r_mcs.json():
@@ -56,16 +60,13 @@ class ApiManager:
                     id_mesa = mesa[0]
                     nombre_mesa = [nombre for nombre, id in self.map_id_mesas.items() if id == id_mesa][0]
 
-                    # Clientes asociados a la mesa:
+                    # Clientes asociados a la mesa -> lista:
                     ids_clientes = mesa[1]
-                    nombres_clientes = []
                     for id_cliente in ids_clientes:
                         nombre_cliente = [nombre for nombre, id in self.map_id_clientes.items() if id == id_cliente][0]
-                        nombres_clientes.append(nombre_cliente)
-                    
-                    self.map_id_mesas_clientes[nombre_mesa] = nombres_clientes
+                        self.map_id_mesas_clientes[nombre_mesa].append(nombre_cliente)
                 
-                print(f"Table ocupation loaded: {self.map_id_mesas}")
+                print(f"Table ocupation loaded: {self.map_id_mesas_clientes}")
                 
         except Exception as e:
             print(f"[ERROR API] Connection failed: {e}")
@@ -116,13 +117,17 @@ class ApiManager:
             if r.status_code == 200:
                 # Poner que está inactiva el cliente:
                 self.map_active_clientes[name_cliente] = False
+                
                 # Desasociarlo de la mesa en la que estuviera si estaba:
                 for mesa, clientes in self.map_id_mesas_clientes.items():
                     if name_cliente in clientes:
                         print(f"✅ [API] Client OFF: {name_cliente} (ID: {id_cliente})")
-                        return self.desasociar_mesa(mesa, name_cliente) == "OK"
+                        result = self.desasociar_mesa(mesa, name_cliente)
+                        return result  # Devuelve "OK" o "ER"
                 
-                return "ER"
+                # Si no está asociado a ninguna mesa, simplemente está OFF
+                print(f"✅ [API] Client OFF: {name_cliente} (ID: {id_cliente}) - Not associated to any table")
+                return "OK"
             
             else:
                 print(f"❌ [API] Error {r.status_code}: {r.text}")
