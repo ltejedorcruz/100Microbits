@@ -1,10 +1,10 @@
 import radio
+import math
 from microbit import *
-from utils_microbits import get_mag
 
 
 # Configura un identificador único para este micro:bit
-IDENTIFIER = "A"
+IDENTIFIER = "C"
 
 # Margen de diferencia permitido para considerar que el movimiento es "igual"
 UMBRAL_DTW = 800            # Similitud de la vibración
@@ -23,13 +23,22 @@ clients = []
 mesh_reqs = {}
 mesh_acks = {}
 mesh_dels = {}
-MAX_RESENT = 10
+MAX_RESENT = 3
 
 # ids de los mensajes ya propagados para un tipo:
 ids_sent_mr = []
 ids_sent_ma = []
 ids_sent_md = []
 MAX_IDS = 20
+
+
+# Magnitud actual:
+def get_mag():
+    x = accelerometer.get_x()
+    y = accelerometer.get_y()
+    z = accelerometer.get_z()
+
+    return int(math.sqrt(x**2 + y**2 + z**2))
 
 
 # Añadir id de mensaje enviado por un tipo:
@@ -49,7 +58,7 @@ def del_msg(id, dicc):
             current_id = parts[1]
             if current_id == id:
                 del dicc[msg_key]
-
+    
 
 # Enviar mensajes de inundación por red mesh:
 def send_mesh_packages():
@@ -180,7 +189,7 @@ def manage_mesh(raw_msg):
             # Eliminar mensaje MESH REQ y añadir a cliente asociado si es
             for i in range(len(msgs_mesh) - 1, -1, -1):
                 if m_client == msgs_mesh[i].split(':')[3].strip():
-
+                    
                     del msgs_mesh[i]
 
                     if m_client not in clients:
@@ -188,9 +197,9 @@ def manage_mesh(raw_msg):
 
                     display.show(Image.YES)
                     sleep(1000)
-
+                        
                     break
-
+            
         # Si coincide la mesa y el cliente de la mesa -> quitar
         elif m_type == "MD" and m_client in clients:
             clients.remove(m_client)
