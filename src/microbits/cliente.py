@@ -9,6 +9,8 @@ PERIOD = 100
 # Lista para almacenar la ventana de tiempo
 secuencia = []
 
+# Ráfaga de mensajes a enviar:
+burst = 3
 
 # Magnitud actual:
 def get_mag():
@@ -55,7 +57,7 @@ def set_on(id):
         if button_a.is_pressed() and button_b.is_pressed() and check_2_long_press(3):
             display.show("+")
 
-            for i in range(5):
+            for i in range(burst):
                 radio.send(msg_req)
                 sleep(50)
             display.show("C")
@@ -97,7 +99,7 @@ def set_off(id):
     received_ack = False
 
     while not received_ack:
-        for i in range(5):
+        for i in range(burst):
             radio.send(msg_off)
             sleep(50)
 
@@ -162,7 +164,7 @@ def main():
         if media_mags > 1100 and magnitud > 1100 and len(secuencia) == 10:
             msg = id + ":" + ",".join(map(str, secuencia))
 
-            for i in range(3):
+            for i in range(burst):
                 radio.send(msg)
                 sleep(10)
 

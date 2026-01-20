@@ -33,7 +33,9 @@ class ApiManager:
                     # ej -> m[0] = 1, m[1] = "CA", m[2] = True(ON)/False(OFF)
                     self.map_id_clientes[m[1]] = m[0]
                     self.map_active_clientes[m[1]] = m[2]
+
                 print(f"Clients loaded: {self.map_id_clientes}")
+                print(f"Active clients: {self.map_active_clientes}")
 
             # 2. Obtener Mesas:
             r_mesas = requests.get(f"{API_URL}/mesas")
@@ -69,8 +71,8 @@ class ApiManager:
                 print(f"Table ocupation loaded: {self.map_id_mesas_clientes}")
                 
         except Exception as e:
-            print(f"[ERROR API] Connection failed: {e}")
-            sys.exit(1)
+            print(f"❌ [API manager] Connection failed")
+            raise e
 
 
     # Activar microbit cliente, asociándole un nombre que no esté activo en la BD:
@@ -103,8 +105,8 @@ class ApiManager:
                 return "ER"
 
         except Exception as e:
-            print(f"❌ [API] Connection failed: {e}")
-            sys.exit(1)
+            print(f"❌ [API manager] Connection failed")
+            raise e
 
 
     # Desactivar microbit cliente en la BS:
@@ -134,8 +136,8 @@ class ApiManager:
                 return "ER"
 
         except Exception as e:
-            print(f"❌ [API] Connection failed: {e}")
-            sys.exit(1)
+            print(f"❌ [API manager] Connection failed")
+            raise e
 
 
     # Asociar cliente a mesa en la BS:
@@ -152,8 +154,10 @@ class ApiManager:
                     return "IN"
                 else:
                     print(f"⚠️ [API] Client {name_cliente} already associated in table -> {mesa} -> Changing to table: {name_mesa}")
-                    self.desasociar_mesa(mesa, name_cliente)
-                    return "D:" + mesa
+                    status = self.desasociar_mesa(mesa, name_cliente)
+                    if status == "OK":
+                        return "D:" + mesa
+                    return "ER"
 
         # Llegado a este punto asumir que se asocia a la mesa nueva:
         payload = {
@@ -166,14 +170,17 @@ class ApiManager:
             r = requests.post(f"{API_URL}/assoc", json=payload)
             if r.status_code == 200:
                 print(f"✅ [API] Association OK: Client {name_cliente} -> Table {name_mesa}")
+                self.map_id_mesas_clientes.setdefault(name_mesa, [])
+                if name_cliente not in self.map_id_mesas_clientes[name_mesa]:
+                    self.map_id_mesas_clientes[name_mesa].append(name_cliente)
                 return "OK"
             else:
                 print(f"❌ [API] Error {r.status_code}: {r.text}")
                 return "ER"
 
         except Exception as e:
-            print(f"❌ [API] Connection failed: {e}")
-            sys.exit(1)
+            print(f"❌ [API manager] Connection failed")
+            raise e
     
 
     # Desasociar cliente de mesa en la BS:
@@ -197,7 +204,7 @@ class ApiManager:
             r = requests.post(f"{API_URL}/deassoc", json=payload)
 
             if r.status_code == 200:
-                print(f"✅ [API] Desaccionation OK: Client {name_cliente} -> Table {name_mesa}")
+                print(f"✅ [API] Disassociation OK: Client {name_cliente} -> Table {name_mesa}")
                 # Quitar de la lista local:
                 self.map_id_mesas_clientes[name_mesa].remove(name_cliente)
                 return "OK"
@@ -207,5 +214,5 @@ class ApiManager:
                 return "ER"
             
         except Exception as e:
-            print(f"❌ [API] Connection failed: {e}")
-            sys.exit(1)
+            print(f"❌ [API manager] Connection failed")
+            raise e

@@ -23,7 +23,7 @@ clients = []
 mesh_reqs = {}
 mesh_acks = {}
 mesh_dels = {}
-MAX_RESENT = 10
+MAX_RESENT = 3
 
 # ids de los mensajes ya propagados para un tipo:
 ids_sent_mr = []
