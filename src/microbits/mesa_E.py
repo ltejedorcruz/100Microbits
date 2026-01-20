@@ -58,7 +58,7 @@ def del_msg(id, dicc):
             current_id = parts[1]
             if current_id == id:
                 del dicc[msg_key]
-    
+
 
 # Enviar mensajes de inundación por red mesh:
 def send_mesh_packages():
@@ -68,7 +68,7 @@ def send_mesh_packages():
         radio.send(req)
         print(req, "->OWN")
 
-    # Inundación con límite de 5 reenvíos incrementando
+    # Inundación con límite de MAX_RESENT reenvíos incrementando
     for dicc in [mesh_reqs, mesh_acks, mesh_dels]:
         for msg in list(dicc.keys()):
 
@@ -176,7 +176,7 @@ def manage_mesh(raw_msg):
             add_id_type(m_id, ids_sent_ma)
 
         # Si NO coincide la mesa -> añadir msg para reeenviar
-        elif m_type == "MD" and raw_msg not in mesh_dels.keys():
+        elif m_type == "MD" and m_id not in ids_sent_md:
             mesh_dels[raw_msg] = 0
             # Añadir a mensajes ya propagados:
             add_id_type(m_id, ids_sent_md)
@@ -189,7 +189,7 @@ def manage_mesh(raw_msg):
             # Eliminar mensaje MESH REQ y añadir a cliente asociado si es
             for i in range(len(msgs_mesh) - 1, -1, -1):
                 if m_client == msgs_mesh[i].split(':')[3].strip():
-                    
+
                     del msgs_mesh[i]
 
                     if m_client not in clients:
@@ -197,9 +197,9 @@ def manage_mesh(raw_msg):
 
                     display.show(Image.YES)
                     sleep(1000)
-                        
+
                     break
-            
+
         # Si coincide la mesa y el cliente de la mesa -> quitar
         elif m_type == "MD" and m_client in clients:
             clients.remove(m_client)
@@ -241,7 +241,7 @@ def main():
 
             try:
                 # --- CASO A -> CLIENTE intentando asociarse ---
-                if "C" == raw_msg[0]:
+                if 'C' == raw_msg[0]:
                     if dbm > UMBRAL_PW and media_mags > 1100 and mag_local > 1100:
                         manage_clients(raw_msg)
 

@@ -4,7 +4,7 @@ from microbit import *
 
 
 # Configura un identificador único para este micro:bit
-IDENTIFIER = "C"
+IDENTIFIER = "A"
 
 # Margen de diferencia permitido para considerar que el movimiento es "igual"
 UMBRAL_DTW = 800            # Similitud de la vibración

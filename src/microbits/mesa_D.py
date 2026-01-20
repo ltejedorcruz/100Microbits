@@ -68,7 +68,7 @@ def send_mesh_packages():
         radio.send(req)
         print(req, "->OWN")
 
-    # Inundación con límite de 5 reenvíos incrementando
+    # Inundación con límite de MAX_RESENT reenvíos incrementando
     for dicc in [mesh_reqs, mesh_acks, mesh_dels]:
         for msg in list(dicc.keys()):
 
@@ -176,7 +176,7 @@ def manage_mesh(raw_msg):
             add_id_type(m_id, ids_sent_ma)
 
         # Si NO coincide la mesa -> añadir msg para reeenviar
-        elif m_type == "MD" and raw_msg not in mesh_dels.keys():
+        elif m_type == "MD" and m_id not in ids_sent_md:
             mesh_dels[raw_msg] = 0
             # Añadir a mensajes ya propagados:
             add_id_type(m_id, ids_sent_md)
@@ -241,7 +241,7 @@ def main():
 
             try:
                 # --- CASO A -> CLIENTE intentando asociarse ---
-                if "C" == raw_msg[0]:
+                if 'C' == raw_msg[0]:
                     if dbm > UMBRAL_PW and media_mags > 1100 and mag_local > 1100:
                         manage_clients(raw_msg)
 
