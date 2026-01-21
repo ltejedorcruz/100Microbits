@@ -1,4 +1,4 @@
-# **System (v1.0, 11/11/2025) — Libro PEGS**
+# **System (v2.0, 21/01/2026) — Libro PEGS**
 
 > Este libro es 1/4 de PEGS (P,E,G,S) y especifica **cómo** se comporta el sistema.  
 > Referencias: 
@@ -55,9 +55,19 @@ Responsabilidades:
 - Proveer soporte a la demostración y pruebas del sistema.
 - Facilitar la interacción con el backend durante la ejecución del proyecto.
 
-Estos scripts no forman parte del backend productivo, pero sí del sistema completo entregado.
+Estos scripts no forman parte del backend productivo, pero sí del sistema entregado como soporte funcional y demostrativo.
 
 ---
+### S.1.3 Scripts de microbits
+Ubicados en `src/microbits/`.
+
+Responsabilidades:
+- Representar el comportamiento de dispositivos físicos (microbits) a nivel de demostración.
+- Servir como soporte para la validación del sistema y la ejecución de escenarios de uso.
+- Facilitar la interacción controlada con el backend durante pruebas y demostraciones.
+
+Estos scripts no forman parte del backend productivo ni del contrato API, pero sí del sistema entregado como soporte funcional y demostrativo.
+
 
 ### S.1.4 Documentación técnica
 Ubicada en `doc/`.
@@ -75,11 +85,11 @@ Forma parte del sistema como **artefacto verificable**, necesario para comprensi
 
 ### S.2.1 Gestión de clientes
 El sistema permite:
-- Crear clientes.
-- Consultar clientes existentes.
-- Activar un cliente disponible.
-- Desactivar un cliente, liberando su asociación si existe.
-- Eliminar clientes.
+- Mantener un conjunto de clientes identificables de forma única.
+- Consultar el estado de los clientes existentes.
+- Activar un cliente disponible para su uso operativo.
+- Desactivar un cliente, liberando cualquier asociación activa.
+- Eliminar clientes del sistema.
 
 ---
 
@@ -150,6 +160,7 @@ El principal consumidor del sistema es un **ApiManager** externo, que:
 ---
 
 ## S.4 Escenarios de uso
+Los siguientes escenarios describen el comportamiento del sistema desde el punto de vista operativo, alineados con los objetivos definidos en el libro GOALS.
 
 ### S.4.1 Asociación de un cliente a una mesa
 1. Un sistema externo solicita un cliente libre.
@@ -212,6 +223,7 @@ Dado un cliente asociado, cuando se desactiva, entonces no permanece ninguna aso
 - Scripts de prueba manual (curl).
 - Capturas de ejecución.
 - Documentación en `doc/test/`.
+- Estado persistente verificable en la base de datos SQLite.
 
 ---
 **Changelog:** v2.0 (21/01/2026) — Alineación al producto final en `main` (API de clientes/mesas/asociaciones).
