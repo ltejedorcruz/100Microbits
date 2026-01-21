@@ -1,103 +1,129 @@
+# 02-flash-microbits.md
+
 # Flasheo de firmware en micro:bit usando Mu Editor
 
 ## Objetivo
 
-Este documento explica **cómo cargar (flash)** el firmware de cada micro:bit usando **Mu Editor (MicroPython)** y cómo copiar los ficheros auxiliares necesarios.
-
-> Nota: este proyecto usa varios firmwares distintos según el rol del micro:bit (cliente, mesa, gateway).
+Este documento explica **cómo cargar (flash)** el firmware de cada micro:bit usando **Mu Editor (MicroPython)**. El proyecto utiliza diferentes firmwares según el rol del dispositivo (cliente, mesa, gateway) y soporta **7 mesas y 7 clientes**.
 
 ---
 
 ## Requisitos
 
-- 1 o más **BBC micro:bit** (v1 o v2).
-- Cable USB **con datos**.
-- **Mu Editor** instalado (modo MicroPython).
-- Ficheros del proyecto:
-  - Clientes: `cliente_v2_A.py`, `cliente_v2_B.py`, `cliente_v2_C.py`
-  - Mesas: `mesa_v2_A.py`, `mesa_v2_B.py`, `mesa_v2_C.py`
-  - Gateway: `gateway_v2.py`
-  - Utilidades comunes: `utils_microbits.py`
+- **Micro:bits** (mínimo 1 gateway + 1 mesa + 1 cliente para pruebas, idealmente 15 para sistema completo)
+- **Cables USB con datos** (uno por micro:bit)
+- **Mu Editor** instalado (modo MicroPython)
+- **Ficheros del proyecto**:
+  - Gateway: `gateway.py`
+  - Mesas: `mesa_A.py`, `mesa_B.py`, `mesa_C.py`, `mesa_D.py`, `mesa_E.py`, `mesa_F.py`, `mesa_G.py`
+  - Clientes: `cliente.py` (único para todos)
 
 ---
 
 ## Mapeo: qué firmware va en cada micro:bit
 
-| Rol | Archivo a flashear | Identificador en código |
-|---|---|---|
-| Cliente A | `cliente_v2_A.py` | `IDENTIFIER = "CA"` |
-| Cliente B | `cliente_v2_B.py` | `IDENTIFIER = "CB"` |
-| Cliente C | `cliente_v2_C.py` | `IDENTIFIER = "CC"` |
-| Mesa A | `mesa_v2_A.py` | `IDENTIFIER = "A"` |
-| Mesa B | `mesa_v2_B.py` | `IDENTIFIER = "B"` |
-| Mesa C | `mesa_v2_C.py` | `IDENTIFIER = "C"` |
-| Gateway (puente) | `gateway_v2.py` | muestra `G` en display |
+| Rol | Archivo a flashear | Identificador | Cantidad |
+|-----|-------------------|---------------|----------|
+| Gateway (puente) | `gateway.py` | Muestra `G` en display | 1 |
+| Mesa A | `mesa_A.py` | `IDENTIFIER = "A"` | 1 |
+| Mesa B | `mesa_B.py` | `IDENTIFIER = "B"` | 1 |
+| Mesa C | `mesa_C.py` | `IDENTIFIER = "C"` | 1 |
+| Mesa D | `mesa_D.py` | `IDENTIFIER = "D"` | 1 |
+| Mesa E | `mesa_E.py` | `IDENTIFIER = "E"` | 1 |
+| Mesa F | `mesa_F.py` | `IDENTIFIER = "F"` | 1 |
+| Mesa G | `mesa_G.py` | `IDENTIFIER = "G"` | 1 |
+| Cliente (cualquiera) | `cliente.py` | Se asigna desde API (CA, CB, ... CG) | 7 |
 
 ---
 
-## Paso 0 — Conectar el micro:bit y poner Mu en modo MicroPython
+## Paso 0 — Conectar el micro:bit y configurar Mu
 
 1. Conecta el micro:bit al PC por USB.
 2. Abre **Mu Editor**.
-3. Si Mu lo pide, selecciona el modo **BBC micro:bit (MicroPython)**.
+3. Selecciona el modo **BBC micro:bit (MicroPython)**.
 
-Si todo está bien, Mu detectará el micro:bit (suele verse un icono/estado de conexión).
+Si todo está bien, Mu detectará el micro:bit (aparecerá un mensaje de conexión).
 
 ---
 
-## Paso 1 — Flashear el programa principal (clientes/mesas/gateway)
+## Paso 1 — Flashear el programa principal
 
-1. En Mu, abre el fichero `.py` correspondiente al rol (tabla de arriba).
-2. Comprueba que el código tiene un `main()` y que termina con:
-   - `if __name__ == "__main__": main()`
-3. Pulsa **Flash**.
-4. Espera a que termine el proceso y se reinicie el micro:bit.
+1. En Mu, abre el fichero `.py` correspondiente al rol.
+2. Comprueba que el código incluye:
+   - Para mesas: `IDENTIFIER = "X"` (donde X es la letra correcta)
+   - Para todos: función `main()` y `if __name__ == "__main__": main()`
+3. Pulsa **Flash** (icono de rayo o menú "Flash").
+4. Espera a que termine (el micro:bit se reiniciará).
 
 ### Señales visuales esperadas
 
-- **Clientes**: muestran `C` (y `+` cuando detectan golpe).
-- **Mesas**: muestran `M` mientras están escuchando.
-- **Gateway**: muestra `G`.
+- **Gateway**: Muestra `G` constantemente, parpadea `R` (recibido por radio) o `S` (enviado por serie).
+- **Mesas**: Muestran `M` mientras escuchan, corazón cuando detectan cliente, tick cuando completan asociación.
+- **Clientes**: Muestran `C` en espera, `+` al detectar golpe, identificador asignado cuando están activos.
 
 ---
 
-## Paso 2 — Copiar `utils_microbits.py` al sistema de ficheros del micro:bit
+## Paso 2 — Verificar configuración de radio
 
-Clientes y mesas importan `get_mag()` desde `utils_microbits.py` (por ejemplo: `from utils_microbits import get_mag`).
+**Todos los dispositivos** deben usar la misma configuración de radio para comunicarse:
 
-Para que ese `import` funcione, **hay que copiar** `utils_microbits.py` dentro del micro:bit.
+- `channel = 7`
+- `group = 0`
+- `length = 100`
 
-### Cómo copiarlo con Mu
+Verifica en cada firmware que estas configuraciones coincidan:
 
-1. En Mu, abre el panel **Files** (o “Archivos”).
-2. Localiza:
-   - A la izquierda: archivos de tu PC.
-   - A la derecha: archivos del micro:bit.
-3. Selecciona `utils_microbits.py` en tu PC.
-4. Pulsa **Copy to micro:bit** (o arrastra al lado del micro:bit).
+**Gateway** (`gateway.py`):
+```python
+radio.config(channel=7, group=0, length=100)
+```
 
-sAl terminar, en la lista de archivos del micro:bit debe aparecer `utils_microbits.py`.
+**Mesas** (`mesa_X.py`):
+```python
+radio.config(length=100, queue=32, channel=7, group=0)
+```
 
-> Importante: si flasheas un micro:bit y luego no copias `utils_microbits.py`, es común ver errores de import o que el programa no se ejecute correctamente.
-
----
-
-## Paso 3 — Repetir el proceso para todos los micro:bits
-
-Repite los pasos anteriores para **cada dispositivo**:
-
-- **Clientes (CA/CB/CC)**: flashear `cliente_v2_*.py` + copiar `utils_microbits.py`.
-- **Mesas (A/B/C)**: flashear `mesa_v2_*.py` + copiar `utils_microbits.py`.
-- **Gateway**: flashear `gateway_v2.py` (no necesita `utils_microbits.py`).
+**Clientes** (`cliente.py`):
+```python
+radio.config(length=100, queue=32, channel=7, group=0)
+```
 
 ---
 
-## Checklist de validación rápida
+## Paso 3 — Repetir para todos los dispositivos
 
-- [ ] Cada micro:bit tiene el firmware correcto según su rol.
-- [ ] En **clientes y mesas**, `utils_microbits.py` está copiado dentro del micro:bit.
-- [ ] Todos usan la misma configuración de radio (canal/grupo), para que se comuniquen.
-- [ ] Al encender:
-  - Cliente: `C`
-  - Mesa: `M`
-  - Gateway: `G`
+Conecta y flashea **cada micro:bit** siguiendo esta secuencia recomendada:
+
+1. **Gateway** (1 dispositivo)
+2. **Mesas** (7 dispositivos, A-G)
+3. **Clientes** (7 dispositivos)
+
+> **Consejo**: Etiqueta físicamente cada micro:bit con su rol (ej: "Mesa A", "Cliente 1") para evitar confusiones.
+
+
+## Checklist de validación
+
+- [ ] Gateway flasheado con `gateway.py` → muestra `G`
+- [ ] Cada mesa flasheada con su archivo específico (ej: `mesa_A.py` para mesa A) → muestra `M`
+- [ ] Cada cliente flasheado con `cliente.py` → muestra `C`
+- [ ] Todos usan `channel=7` y `group=0`
+- [ ] Gateway conectado al PC por USB
+- [ ] API y mostrador ejecutándose en el PC
+
+---
+
+## Configuración mínima para pruebas
+
+Si no tienes 15 micro:bits, puedes empezar con:
+
+1. **1 Gateway** - Conectado al PC
+2. **1 Mesa** (ej: Mesa A) - Para detectar clientes
+3. **1 Cliente** - Para pruebas de asociación
+
+Esto permite probar el flujo completo: cliente golpea mesa → se detecta → asociación → ACK.
+
+---
+
+## Conclusión
+
+Con todos los dispositivos correctamente flasheados y configurados, el sistema está listo para la **integración con el mostrador**.

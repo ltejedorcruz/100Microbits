@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Este documento describe el funcionamiento de los micro:bits **Mesa** (A/B/C):
+Este documento describe el funcionamiento de los micro:bits **Mesa** (A, B, C, D, E, F, G):
 
 - Qué firmware usa cada mesa.
 - Cómo detecta y valida la presencia de un cliente (proximidad + vibración).
@@ -15,13 +15,17 @@ Este documento describe el funcionamiento de los micro:bits **Mesa** (A/B/C):
 
 ### Archivos
 
-- `mesa_v2_A.py`  → Mesa A (`IDENTIFIER = "A"`)
-- `mesa_v2_B.py`  → Mesa B (`IDENTIFIER = "B"`)
-- `mesa_v2_C.py`  → Mesa C (`IDENTIFIER = "C"`)
+- `mesa_A.py` → Mesa A (`IDENTIFIER = "A"`)
+- `mesa_B.py` → Mesa B (`IDENTIFIER = "B"`)
+- `mesa_C.py` → Mesa C (`IDENTIFIER = "C"`)
+- `mesa_D.py` → Mesa D (`IDENTIFIER = "D"`)
+- `mesa_E.py` → Mesa E (`IDENTIFIER = "E"`)
+- `mesa_F.py` → Mesa F (`IDENTIFIER = "F"`)
+- `mesa_G.py` → Mesa G (`IDENTIFIER = "G"`)
 
 ### Dependencias
 
-Las mesas usan funciones comunes de `utils_microbits.py`, por lo que **hay que copiar** ese fichero al micro:bit (ver guía de flasheo con Mu).
+Las mesas incluyen todas las funciones necesarias en el mismo archivo. **No se necesita copiar** `utils_microbits.py`.
 
 ---
 
@@ -43,11 +47,16 @@ Parámetros principales:
 Una mesa puede recibir dos tipos de mensajes:
 
 1. **Mensajes de cliente** (asociación inicial)
-   - Empiezan por `C` (identificador del cliente).
+   - Contienen el identificador del cliente (CA, CB, CC, etc.) y su secuencia de vibración.
    - Formato:
 
    ```
-   Cx:v1,v2,v3,...,v10
+   CLIENTE:v1,v2,v3,...,v10
+   ```
+
+   Ejemplo:
+   ```
+   CA:1020,1105,1340,1600,1500,1320,1180,1050,980,900
    ```
 
 2. **Mensajes mesh** (entre mesas y mostrador)
@@ -58,6 +67,11 @@ Una mesa puede recibir dos tipos de mensajes:
    M?:ID:MESA:CLIENTE
    ```
 
+   Ejemplos:
+   - `MR:1700000A:A:CA`
+   - `MA:1700000A:A:CA`
+   - `MD:1700000A:A:CA`
+
 ---
 
 ## Ventana de vibración local
@@ -67,7 +81,7 @@ La mesa calcula continuamente la magnitud del acelerómetro y mantiene una venta
 - `secuencia_mesa` (lista de 10 valores)
 - Si supera 10, elimina el más antiguo.
 
-Esta secuencia se usa como “huella” del golpe en esa mesa para compararla con la del cliente.
+Esta secuencia se usa como "huella" del golpe en esa mesa para compararla con la del cliente.
 
 ---
 
@@ -93,13 +107,13 @@ El cliente envía su secuencia de 10 magnitudes. La mesa la compara con su secue
 
 - Se calcula la suma de diferencias absolutas.
 - Se obtiene un promedio (dividiendo por 10).
-- Si el promedio es menor que el umbral, se considera “el mismo golpe”.
+- Si el promedio es menor que el umbral, se considera "el mismo golpe".
 
 Por defecto:
 
 - `UMBRAL_DTW = 800`
 
-> Nota: se llama “DTW” en el código, pero aquí se usa una comparación simple por diferencia promedio sobre secuencias alineadas (misma longitud).
+> Nota: se llama "DTW" en el código, pero aquí se usa una comparación simple por diferencia promedio sobre secuencias alineadas (misma longitud).
 
 ---
 
@@ -140,13 +154,13 @@ Las mesas forman una red mesh simple por **flooding**:
 
 Estructuras principales:
 
-- `mesh_reqs`  → REQs reenviados
-- `mesh_acks`  → ACKs reenviados
-- `mesh_dels`  → DELs reenviados
+- `mesh_reqs` → REQs reenviados
+- `mesh_acks` → ACKs reenviados
+- `mesh_dels` → DELs reenviados
 
 Límite:
 
-- `MAX_RESENT = 10`
+- `MAX_RESENT = 3`
 
 Cada vez que se reenvía, se incrementa el contador; al llegar al máximo, se elimina.
 
@@ -194,14 +208,13 @@ Durante ejecución, la mesa usa el display para depurar:
 
 - `M` → mesa activa (escuchando)
 - Corazon → cliente candidato detectado
-- Tick  → asociación completada (ACK recibido)
+- Tick → asociación completada (ACK recibido)
 
 ---
 
 ## Checklist de validación
 
-- [ ] La mesa está flasheada con su fichero (`mesa_v2_A/B/C.py`).
-- [ ] `utils_microbits.py` está copiado dentro del micro:bit.
+- [ ] La mesa está flasheada con su fichero (ej: `mesa_A.py` para mesa A).
 - [ ] `channel` y `group` coinciden con clientes y gateway.
 - [ ] Al golpear, aparece un corazon y luego un tick si el mostrador responde.
 
