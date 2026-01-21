@@ -1,80 +1,128 @@
-# **GOALS book (G) - (v1.0, 11/11/2025)**
+# **GOALS book (G) - (v2.0, 21/01/2026)**
 
 **Historial**
 - v1.0 - 11/11/2025 - Primera versión de GOALS.
+- v2.0 - 21/01/2025 - Alineación con el repositorio final (`main`): backend REST + BBDD + scripts micro:bit + pruebas + especificación TLA+ y documentación asociada.
+
+---
 
 ## **G.1 Contexto y Objetivo General**
 
-El proyecto tiene como objetivo mejorar la **gestión de pedidos** en restaurantes del cliente, proporcionando una solución digital que permita a los clientes realizar pedidos en el mostrador y llevarse un identificador que avisa cuando está su pedido, mientras que los empleados gestionan estos pedidos de forma eficiente.
+El proyecto aborda una necesidad operativa típica en restauración: disponer de una forma **rápida, uniforme y verificable** de conocer y actualizar la **ocupación** del local, entendida como la asignación vigente **cliente ↔ mesa**, y de soportar esa operativa con dispositivos (micro:bit) y un backend consultable.
 
-El sistema ayudará a reducir los errores en los pedidos y a agilizar la comunicación entre los clientes y el personal, mejorando la **experiencia del cliente** y optimizando el **proceso de trabajo** del restaurante.
-Debido a que el cliente ya sabe cuando va a llegar el pedido, y por parte del personal, sabe en todo momento en que mesa se encuntra el cliente de cada comanda.
+El objetivo general del sistema es:
+- Ofrecer una **fuente única de verdad** sobre qué cliente está asociado a qué mesa.
+- Permitir que un **mostrador / sistema externo** pueda consultar y actualizar esa ocupación mediante una API.
+- Facilitar una **demostración reproducible** con componentes micro:bit (scripts) y una base de datos persistente.
+
+Este libro describe el “por qué” del sistema (necesidades y beneficios), dejando el “cómo” para el libro SYSTEM (S).
 
 ---
 
 ## **G.2 Situación Actual**
 
-Actualmente, la cadena de restaurantes del cliente utiliza un sistema de pedidos completamente manual y de servicio a mesa, donde los clientes deben interactuar con los camareros para realizar sus pedidos, y el personal debe buscar a que mesa hay llevar cada comanda.
+En el proceso manual habitual:
+- La asignación cliente–mesa se gestiona verbalmente o de memoria, lo que introduce errores.
+- Si un cliente cambia de mesa, la información se desactualiza rápidamente.
+- No existe un registro centralizado accesible desde el mostrador o por un sistema auxiliar.
+- Las pruebas y la demostración del comportamiento dependen demasiado de “lo que recuerde el equipo” en cada ejecución.
 
-El proceso actual carece de un sistema centralizado que permita a los empleados gestionar los pedidos de manera eficiente y la localización de cada mesa a servir. La falta de un sistema digitalizado aumenta el riesgo de errores en la toma de pedidos y entrega de los mismos, lo que afecta negativamente la satisfacción del cliente.
+El resultado es pérdida de tiempo, errores operativos y dificultad para auditar qué ocurrió durante la ejecución o una demo.
 
 ---
 
 ## **G.3 Beneficios Esperados**
 
-Los beneficios que se esperan con la implementación del sistema incluyen:
+Los beneficios esperados del sistema (en su alcance final) son:
 
-- **Mejora en la eficiencia** del proceso de toma de pedidos; pero sobretodo, el control casi absoluto por parte del personal trabajor de la situación de los clientes en el restaurante en cuestión.
-- **Reducción de errores** en la toma de pedidos, ya que el sistema estará diseñado para evitar malentendidos entre clientes y empleados una vez la comanda está lista para servir.
-- **Optimización del tiempo** en el proceso trasladar la comanda a la mesa del cliente en cuestión, debido a que desde el mostrador se sabe a través de la API creada la localización de la mesa de cada cliente.
-- **Mejora en la experiencia del cliente**, proporcionando un servicio más rápido y preciso, y reduciendo los tiempos de espera y errores.
-- **Mejora en la productividad** de los empleados, al permitirles gestionar los pedidos de manera más eficiente, reduciendo las tareas repetitivas y el tiempo dedicado a buscar la mesa de cada cliente.
-- **Rendimiento económico creciente** tanto por parte de la empresa que nos pide el producto, la cual al ofrecer un servicio óptimo, aumentará sus ganancias al atraer a mucho más público. Como por parte de nuestra empresa, donde pediremos un presupuesto inicial de 3 millones de euros por dicho diseño del servicio.
+- **Reducción de errores** en la asignación cliente↔mesa: una operación pasa a estar registrada y consultable.
+- **Mejora en eficiencia operativa**: consultar ocupación y reasignar clientes se convierte en una acción estándar (API), no en una coordinación verbal.
+- **Trazabilidad y reproducibilidad**: el estado se mantiene en una BBDD persistente y el sistema puede validarse con pruebas automáticas.
+- **Capacidad de demostración**: los scripts de micro:bit permiten representar la interacción cliente/mesa/mostrador y verificar el flujo sin depender de improvisación.
+- **Calidad técnica verificable**: la existencia de tests y una especificación formal (TLA+) refuerzan que el comportamiento esperado está controlado.
 
 ---
 
 ## **G.4 Descripción General de Funcionalidades**
 
-El sistema de gestión de pedidos tendrá las siguientes funcionalidades principales:
+A nivel de visión (sin entrar en detalles de implementación), el sistema cubre:
 
-- **Pedido asociado a un cliente**: Los clientes realizarán el pedido en el mostrador del local, y una vez pagado, se le asignará un Micro:bit, el cual irá asociado a dicho pedido.
-- **Gestión de pedidos**: Una vez el cliente esté situado en una mesa, con una vibración cercana al Micro:bit de la mesa (DTW), se asocia el Micro:bit a esa mesa. Una vez asociado, el Micro:bit de la mesa envía la localización de la comanda mediante la Red mesh diseñada entre mesas hasta el mostrador, sabiendo donde está en todo momento. Se puede cambiar de mesa mediante el mismo método, una vez detectado en otro Micro:bit de otra mesa, se desasocia la mesa anterior y se relaciona con la nueva la comanda.
-- **Notificaciones en tiempo real**: El sistema notificará a los clientes cuando su pedido esté listo y en camino para ser servido, mediante vibración y luces. Esta notificación la mandará el camarero a servir dicha comanda desde el mostrador mediante la API diseñada, marcando la mesa asociada al pedido como 'comanda terminada y en camino'.
-- **Pediddo entregado**: Una vez la comanda es entregada en la mesa correspondiente, el camarero se levará el Micro:bit del cliente, y desde el mostrador se desasociará dicho Micro:bit del pedido. En caso de olvido de recogida del Micro:bit por parte del camarero, se podrán dar cuenta los camareros mediante la API del mostrador donde aparecerán las comandas ya terminadas y en camino, por lo que se darán cuenta que no se recogío el Micro:bit.
-- **Interfaz de administración**: El personal del local tendrá a la disposición del mostrador, una API, en la que se ve reflejada la localización de cada mesa con su pedido asignado, guardándolo en una base de datos. Dónde se puede asociar y desasociar un pedido específico a cada Micro:bit de un cliente.
+- **Gestión de clientes**:
+  - Existencia de clientes con identificador lógico y estado activo/inactivo.
+  - Activación de un cliente disponible y desactivación (liberación).
+
+- **Gestión de mesas**:
+  - Existencia de mesas con identificador lógico.
+  - Consulta de mesas existentes.
+
+- **Gestión de ocupación mediante asociaciones**:
+  - Asociar un cliente a una mesa.
+  - Reasociar un cliente a otra mesa manteniendo coherencia.
+  - Desasociar un cliente.
+  - Consultar ocupación agregada (mesa → lista de clientes).
+
+- **Soporte de validación**:
+  - Documentación de la base de datos (modelo ER y modelo relacional).
+  - Conjunto de pruebas (unitarias/integración) para validar el comportamiento.
+  - Especificación formal del comportamiento del servicio (TLA+/PlusCal) como soporte de consistencia conceptual.
 
 ---
 
 ## **G.5 Escenarios de Uso de Alto Nivel**
 
-- **Escenario 1**: El cliente ingresa al restaurante y realiza un pedido en el mostrador.
-- **Escenario 2**: El camarero registra la comanda y una vez el cliente pague, se le asigna la comanda a un Micro:bit que se le da al cliente. Dicha comanda queda en manos de la cocina hasta su finalización.
-- **Escenario 3**: El cliente se sienta en una mesa y con un pequeño golpe o vibración, asocia su Micro:bit al de la mesa, quedando registrada su localización en la base de datos del mostrador.
-- **Escenario 4**: Desde la cocina, se termina la comanda y el camarero a servir, notifica mediante la API que la comanda ya está en camino a la mesa.
-- **Escenario 5**: El cliente recibe la notificación en su Micro:bit, mediante sus luces y vibraciones, y espera a que llegue el camarero con el pedido y se lleve el Micro:bit de vuelta.
-- **Escenario 6**: El camarero una vez entregado el pedido, recoge el Micro:bit del cliente y lo desasocia al pedido en la API del mostrador. Quedando libre dicho Micro:bit hasta una nueva comanda que se le asocie.
+> Escenarios “en términos de usuario/operación”, sin casos de error (los detalles van en SYSTEM).
+
+- **Escenario 1: Arranque y disponibilidad de datos base**
+  1) Se arranca el sistema.
+  2) El mostrador consulta clientes y mesas disponibles.
+  3) El sistema devuelve datos base listos para operar/demostrar.
+
+- **Escenario 2: Activar un cliente y asociarlo a una mesa**
+  1) El mostrador solicita un cliente disponible.
+  2) Se selecciona una mesa.
+  3) Se registra la asociación cliente↔mesa.
+  4) La ocupación queda visible en la consulta.
+
+- **Escenario 3: Reasignación (cambio de mesa)**
+  1) Un cliente ya asociado cambia de mesa.
+  2) El mostrador actualiza la asociación.
+  3) El sistema refleja al cliente solo en la mesa nueva.
+
+- **Escenario 4: Liberación**
+  1) Se desasocia un cliente.
+  2) Se desactiva el cliente.
+  3) El cliente queda disponible para un nuevo ciclo.
 
 ---
 
 ## **G.6 Limitaciones y Exclusiones**
 
-- **Limitaciones**: El sistema no incluirá **gestión de inventarios** ni la integración con **sistemas de fidelización de clientes**, ni **sistemas de pagos**. La gestión de estos aspectos se llevará a cabo a través de otros sistemas externos.
-- **Exclusiones**: El sistema no permitirá **modificar precios** de los productos ni **comandas ya realizadas y pagadas**, ya que estos aspectos se gestionarán manualmente por los administradores o por APIs externas desde el mostrador.
+Para mantener el sistema **delimitado y evaluable**, se excluyen explícitamente (aunque aparezcan como ideas en versiones previas del proyecto):
+
+- Gestión completa de pedidos/comandas (creación, estados, cocina, pagos).
+- Notificaciones avanzadas al cliente (más allá de lo demostrable por scripts).
+- Algoritmos de localización complejos (p.ej., DTW/RSSI) como requisito obligatorio del backend.
+- Red mesh “real” como requisito de backend (el proyecto entrega soporte de demostración y simulación mediante scripts, no una infraestructura completa de despliegue).
+- Interfaz gráfica completa: el canal principal es la API y los scripts de demostración.
+
+Estas exclusiones protegen el foco del proyecto y evitan crecimiento de alcance sin valor directo para la entrega final.
 
 ---
 
 ## **G.7 Partes Interesadas y Fuentes de Requisitos**
 
-- **Partes interesadas**:
-  - **Gerente del restaurante**: Responsable de la implementación y supervisión del sistema.
-  - **Camareros**: Personal que interactuará con el sistema para gestionar asignación y entrega de pedidos.
-  - **Clientes**: Usuarios finales que recibirá su pedido de forma precisa por parte del personal y con aviso previo.
-  - **Equipo de desarrollo**: Encargados de implementar el sistema y asegurarse de que cumpla con los requisitos dados por el cliente.
+**Partes interesadas (stakeholders)**
+- **Personal de mostrador / administración**: necesita consultar ocupación y actualizar asociaciones de forma rápida.
+- **Personal de sala**: necesita que la ocupación sea coherente para reducir errores operativos.
+- **Equipo de desarrollo**: necesita una especificación consistente, documentación, y evidencias de pruebas.
+- **Evaluadores/docentes**: necesitan trazabilidad, coherencia documental y verificaciones reproducibles.
+- **Usuarios finales (clientes del restaurante)**: beneficiarios indirectos (menos errores, mejor coordinación).
 
-  
-- **Fuentes de requisitos**:
-  - **Entrevistas con el gerente/dueño de franquicia de restaurantes**: Para obtener una comprensión clara de los procesos actuales y las necesidades del sistema.
-  - **Documentación de Micro:bit**: Para obtener información necesaria para la implentación del sistema y ver las limitaciones del mismo.
-  - **Estudio de sistemas de gestión de pedidos existentes**: Para identificar las mejores prácticas y características necesarias.
+**Fuentes de requisitos**
+- Documento PEGS (Standard Plan) como estructura de requisitos.
+- Historias de usuario en `doc/requisitos/`.
+- Documentación de base de datos en `doc/bbdd/` (ER + relacional).
+- Pruebas automatizadas en `test/` y evidencias en `doc/test/`.
+- Especificación formal en `tla+_pluscal/` como apoyo a la consistencia de comportamiento.
+- Código final y su contrato de uso a través del backend REST.
 
----
