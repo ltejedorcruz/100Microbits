@@ -1,111 +1,126 @@
-# **Project (v1.0, 11/11/2025) — Libro PEGS**
+# **Project (v2.0, 21/01/2026) — Libro PEGS**
 
 > Este documento organiza el trabajo del proyecto micro:bit para que lleguemos a demo con garantías. Está pensado para que cualquier compañero del grupo lo entienda rápido y sepa qué tocar.
 **Este libro es 1/4 de PEGS (P,E,G,S).** Ver también: 
-- `/doc/pegs/GOALS(G).md` → secciones **G.4 Descripción General de Funcionalidades** y **G.5 Escenarios de Uso de Alto Nivel**.
-- `/doc/pegs/ENVIROMENT(E).md` → secciones **E.1 Glosario**, **E.2 Componentes del entorno**, **E.4 Suposiciones**.
+- `/doc/pegs/GOALS(G).md` 
+- `/doc/pegs/ENVIROMENT(E).md`
 - `/doc/pegs/SYSTEM(S).md`.
 
 **Historial**  
 - v1.0 — 11/11/2025 — Primera versión completa del Project.
-
-
-## **P.1 Roles y personal**
-
-* **PO (Product Owner):** prioriza backlog y acepta entregables.
-* **Líder Técnico (TL):** decisiones de arquitectura, revisa MR críticos.
-* **Resp. Subsistemas:**
-
-  * **Radio** (grupo/canal/power).
-  * **UI/Entradas** (LEDs, botones, feedback).
-  * **Sensores** (acelerómetro/temperatura si aplica).
-  * **Log/USB** (REPL, trazas).
-* **Resp. Caso de Uso (por CU):** se asegura del extremo a extremo de cada CU.
-* **QA/Pruebas:** define criterios S.6 y prepara scripts/planillas.
-* **Doc/PEGS:** mantiene libros, glosario y enlaces entre artefactos.
-
-> Rotamos **“responsable de sprint”** semanalmente para no bloquear revisiones. Pautas oficiales de roles y de mantener PEGS siempre actualizados en GitLab.  
-
-## **P.2 Elecciones técnicas impuestas**
-
-* **Plataforma:** **BBC micro:bit v2** (ARM Cortex-M4 nRF52833, **128 KB RAM**, **512 KB flash**). 
-* **Lenguaje/Runtime:** **MicroPython** + **REPL por USB** para debug/logs. 
-* **Herramientas:** **mu-editor** o web IDE oficial; repositorio **GitLab** URJC con el profesor como Maintainer.  
-* **Proceso dev:** issues → ramas → **MR con “Closes #n”**, boards **todo/doing/done**, milestones semanales.  
-
-## **P.3 Calendario e hitos**
-
-* **M1 (¿fecha?)**:
-
-  * S-RADIO mínimo (send/receive_full, power/group) + log básico por USB.
-  * **Demo corta**: emisión/recepción a 5 m con tasa ≥90% en 1 min.
-  * **Cierre:** issues #P1–#P6 cerradas con MR y evidencias. 
-* **M2 (¿fecha?):**
-
-  * CU Telemetría USB (200 ± 50 ms), UI para cambiar **group/canal**.
-  * Entrevista #1 (docente/lab) y actualización de riesgos. 
-* **M3 (¿fecha?):**
-
-  * Pruebas cruzadas con otro equipo (interoperabilidad) y PEGS v1.1.
-
-> Cada hito se valida con **criterios medibles** y MR aceptados.
-
-**Dependencias de G y E para los hitos**
-- M1: completar **G.4 Descripción General de Funcionalidades** y **G.5 Escenarios de Uso de Alto Nivel** del dominio (p. ej., restaurante) para guiar S.2/S.4.
-- M1: documentar **E.2 Componentes del entorno** (HW/entorno/lab) y **E.4 Suposiciones**.
-- M2: revisión de G/E tras la Entrevista #1; ajustar riesgos (P.6) según cambios en E.2/E.4.
-
-
-## **P.4 Tareas y entregables** *(todo ligado a issues)*
-
-* **P4.1** Estructura `/doc/pegs` con plantillas PEGS → *Entregable:* libros iniciales (commit). 
-* **P4.2** S-RADIO mínimo → *Entregable:* script + log con 10 tramas y dBm.
-* **P4.3** S-LOG (USB/REPL) → *Entregable:* capturas mu-editor + CSV.
-* **P4.4** S-UI (A cambia **group**, A+B cambia **canal**) → *Entregable:* vídeo corto y README de uso.
-* **P4.5** CU Telemetría (200 ms) → *Entregable:* serie temporal y análisis.
-* **P4.6** Entrevista #1 → *Entregable:* acta y actualización de P/E/S. 
-Nota: cada tarea se abre como **issue** y se cierra con **MR** que incluya *Closes #N* + evidencias.
-
-
-## **P.5 Elementos tecnológicos requeridos**
-
-* **HW:** 2× micro:bit v2, 2× mi:power/baterías, cable USB, PC con Chrome. 
-* **SW:** mu-editor / web IDE, Python 3 para scripts auxiliares, Git/GitLab. 
-* **Feasibility checks rápidos:** disponibilidad de placas/baterías y alcance radio en aula antes de M1. (Recomendado por Standard Plan: chequear dependencias tecnológicas pronto). 
-
-
-## **P.6 Riesgos y mitigación**
-
-| ID | Riesgo                       | Prob. | Impacto | Mitigación                                             | Evidencia            |
-| -- | ---------------------------- | ----: | ------: | ------------------------------------------------------ | -------------------- |
-| R1 | Interferencias radio en aula |     M |       A | usar **group/canal** alternos; medir dBm antes de demo | plan de canalización |
-| R2 | Latencia/colas en `radio`    |     M |       M | ajustar `queue` y periodo; logs de p95                 | CSV + vídeo          |
-| R3 | Falta de HW/batería          |     B |       A | inventario + baterías extra                            | checklist M1         |
-| R4 | MR sin revisar               |     M |       M | rotación del **reviewer** y SLA 24 h                   | histórico MR         |
-| R5 | Curva MicroPython/IDE        |     M |       M | katas rápidas y pairing en M1–M2                       | notas de sesión      |
-
-> Standard Plan anima a ligar P.6 con P.2/P.5 porque decisiones impuestas y tech externas suelen introducir riesgo. 
-
-## **P.7 Proceso de requisitos y reporte**
-
-* **Cómo capturamos requisitos:** entrevistas + exploración + casos de uso/HU, alimentando PEGS continuamente. Preguntas guía para obtener restricciones, métricas y prioridades.  
-* **Repositorio único:** todo va como **issue** (requisito, CU/HU, doc, test). **MR** con revisión por pares, boards y milestones. 
-* **Reporte semanal:** % issues cerradas, estado de demo, riesgos actualizados y próximos pasos (este P.7 actúa como diario de proyecto, tal como propone el Standard Plan). 
-* **Cierre de entrevista:** confirmar entendimiento, pedir “¿qué falta?” y “¿con quién más hablar?”; actualizar P/E/S con cambios.
+- v2.0 — Versión final alineada con el repositorio entregado en la rama `main`.
 
 ---
 
-### E. Evidencias y trazabilidad
+## P.1 Organización y roles
 
-* **Issues mínimas sugeridas:**
+El proyecto ha sido desarrollado por un equipo reducido, con responsabilidades distribuidas para garantizar trazabilidad, revisión y calidad del resultado final.
 
-  * **#P1** Subir plantillas PEGS (doc/).
-  * **#P2** Configurar labels/board/milestones.
-  * **#P3** S-RADIO mínimo + prueba de alcance.
-  * **#P4** S-LOG por USB + capturas.
-  * **#P5** S-UI (group/canal).
-  * **#P6** Entrevista #1 y actualización PEGS.
-* **Cómo cerramos:** MR con **“Closes #n”**, evidencias (logs, vídeos, capturas), y enlaces entre P↔S↔E↔G según el Standard Plan. 
+Roles principales:
+- **Responsable de backend**: diseño e implementación de la API REST y controladores.
+- **Responsable de base de datos**: diseño del modelo ER, modelo relacional, integridad y persistencia.
+- **Responsable de documentación**: mantenimiento de PEGS, documentación BBDD y pruebas.
+- **Responsable de pruebas**: definición y ejecución de pruebas de aceptación.
+- **Coordinación del proyecto**: integración de ramas, revisión de MRs y coherencia global.
+
+Un mismo miembro puede asumir varios roles, manteniendo siempre separación conceptual de responsabilidades.
 
 ---
-**Changelog:** v1.0 (11/11/2025) — Primera versión completa del Project.
+
+## P.2 Elecciones técnicas impuestas
+
+Las siguientes decisiones técnicas se consideran **impuestas** por el contexto académico y/o por el alcance del proyecto:
+
+- Lenguaje de programación: **Python 3**.
+- Framework backend: **Flask**.
+- Persistencia: **SQLite**.
+- Control de versiones: **Git** con repositorio en **GitLab**.
+- Documentación estructurada mediante **PEGS (Standard Plan)**.
+- Diseño conceptual de base de datos realizado con **Excalidraw**.
+
+Estas elecciones condicionan el diseño y se aceptan como parte del entorno del proyecto.
+
+---
+
+## P.3 Planificación e hitos
+
+El desarrollo se ha organizado en iteraciones incrementales, con hitos claros:
+
+- **Hito 1**: Definición del alcance real del sistema y limpieza de funcionalidades no esenciales.
+- **Hito 2**: Implementación estable del backend REST y la base de datos.
+- **Hito 3**: Documentación de la base de datos (ER y modelo relacional).
+- **Hito 4**: Definición y ejecución de pruebas de aceptación.
+- **Hito 5**: Consolidación de la documentación PEGS (P/E/G/S) alineada con el producto final.
+
+Cada hito queda respaldado por commits y ramas específicas en el repositorio.
+
+---
+
+## P.4 Entregables
+
+Los entregables finales del proyecto son:
+
+- Código fuente del backend (`src/backend/`).
+- Scripts de microbits (`src/microbits/`).
+- Base de datos SQLite con esquema definido.
+- Documentación PEGS completa (`doc/pegs/`).
+- Documentación de base de datos (ER y modelo relacional).
+- Documentación y scripts de pruebas (`doc/test/`).
+- Evidencias de ejecución y validación.
+
+Todos los entregables se encuentran versionados en el repositorio GitLab del proyecto.
+
+---
+
+## P.5 Recursos
+
+Recursos utilizados:
+- Equipo de desarrollo (ordenadores personales).
+- Entorno de ejecución local/laboratorio.
+- Herramientas software: Python, Flask, SQLite, Git, GitLab, Excalidraw.
+
+No se requiere infraestructura externa ni servicios de terceros para la ejecución del sistema.
+
+---
+
+## P.6 Riesgos y mitigación
+
+Riesgos identificados durante el proyecto:
+
+- **R1 – Crecimiento incontrolado del alcance**  
+  *Mitigación*: definición explícita de limitaciones en GOALS (G.6).
+
+- **R2 – Inconsistencia entre documentación y código**  
+  *Mitigación*: alineación final de PEGS con la rama `main`.
+
+- **R3 – Fallos en la persistencia o integridad de datos**  
+  *Mitigación*: validaciones, restricciones en la base de datos y pruebas de aceptación.
+
+- **R4 – Dificultad en la demostración del sistema**  
+  *Mitigación*: uso de seeds, scripts de microbits y escenarios reproducibles.
+
+- **R5 – Falta de evidencias evaluables**  
+  *Mitigación*: commits, ramas, MRs y documentación de pruebas en el repositorio.
+
+---
+
+## P.7 Proceso de requisitos y reporte
+
+El proceso seguido para la gestión de requisitos ha sido:
+
+1. Identificación de necesidades y alcance inicial.
+2. Traducción de necesidades a objetivos (GOALS).
+3. Especificación del comportamiento del sistema (SYSTEM).
+4. Definición del entorno y restricciones (ENVIRONMENT).
+5. Implementación incremental con control de versiones.
+6. Validación mediante pruebas y revisión de documentación.
+7. Consolidación final de PEGS y entregables.
+
+El reporte final del proyecto se apoya en:
+- La documentación PEGS completa.
+- La trazabilidad del repositorio GitLab.
+- Las evidencias de ejecución y pruebas.
+
+---
+**Changelog:** v2.0 (21/01/2025) - Versión final alineada con el repositorio entregado en la rama `main`.
+
