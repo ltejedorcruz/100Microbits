@@ -3,16 +3,8 @@
 Esquema del repositorio (se omiten por volumen los internos de `.git/` y `venv/`):
 ```
 .
-├── .DS_Store
-├── .coverage
-├── .gitignore
-├── .qodo/
-│   ├── agents/
-│   └── workflows/
-├── .vscode/
 ├── README.md
 ├── doc/
-│   ├── .gitkeep
 │   ├── bbdd/
 │   │   ├── 01-diseno-conceptual.md
 │   │   ├── 02-modelo-relacional.md
@@ -30,22 +22,19 @@ Esquema del repositorio (se omiten por volumen los internos de `.git/` y `venv/`
 │   │   ├── ENVIRONMENT(E).md
 │   │   ├── GOALS(G).md
 │   │   ├── PROJECT(P).md
-│   │   ├── SYSTEM(S).md
-│   │   └── .gitkeep
+│   │   └──SYSTEM(S).md
 │   ├── requisitos/
 │   │   ├── casos-de-uso.md
 │   │   ├── historias-de-usuario.md
-│   │   ├── uso-LLMs.md
-│   │   └── .gitkeep
+│   │   └── uso-LLMs.md
 │   └── test/
 │       ├── 01-Fase-inicial.md
 │       ├── 02-Desarrollo-del-Backend-Flask.md
 │       ├── 03-Testing-Componentes-microbit.md
 │       └── 04-Aceptacion.md
+├── .coverage
 ├── pytest.ini
 ├── src/
-│   ├── .DS_Store
-│   ├── .gitkeep
 │   ├── backend/
 │   │   ├── asociaciones_controller.py
 │   │   ├── clientes_controller.py
@@ -73,9 +62,7 @@ Esquema del repositorio (se omiten por volumen los internos de `.git/` y `venv/`
 │       ├── include/
 │       ├── lib/
 │       ├── pyvenv.cfg
-│       └── .gitignore
 ├── test/
-│   ├── .gitkeep
 │   ├── conftest.py
 │   ├── test_asociaciones_controller.py
 │   ├── test_client_controller.py
