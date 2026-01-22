@@ -26,6 +26,7 @@ Esquema del repositorio (se omiten por volumen los internos de `.git/` y `venv/`
 │   ├── requisitos/
 │   │   ├── casos-de-uso.md
 │   │   ├── historias-de-usuario.md
+|   |   ├── presupuesto.md
 │   │   └── uso-LLMs.md
 │   └── test/
 │       ├── 01-Fase-inicial.md
