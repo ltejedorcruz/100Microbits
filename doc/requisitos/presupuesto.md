@@ -1,9 +1,9 @@
 
 # Presupuesto del Proyecto
 
-**Proyecto:** Sistema Microbits – API y gestión de ocupación
-**Asignatura:** Ingeniería de Sistemas de Información
-**Curso:** 2025–2026
+* **Proyecto:** Sistema Microbits – API y gestión de ocupación
+* **Asignatura:** Ingeniería de Sistemas de Información
+* **Curso:** 2025–2026
 
 ---
 
